@@ -179,11 +179,13 @@ export function createAuthSession({
   }
 
   async function completeOAuthLogin() {
-    const next = await restoreSession();
-    if (!next) throw new Error('카카오 로그인 세션을 확인하지 못했습니다.');
-    // The callback already installed the new cookie. Notify other web tabs.
-    replace(next, 'login');
-    return next;
+    return withLock(async () => {
+      // The callback already installed the new cookie. Rotate and announce
+      // the new identity while holding the same browser-wide auth lock.
+      const next = await post('/api/auth/refresh');
+      replace(next, 'login');
+      return next;
+    });
   }
 
   async function acceptLegacyOAuth(value) {
