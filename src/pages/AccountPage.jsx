@@ -70,7 +70,8 @@ export default function AccountPage({ mode, teams, session, onSessionChange, pla
       })
       .catch(error => {
         if (error.name === 'AbortError') return;
-        if (/401|403|인증|토큰/.test(error.message)) onSessionChange(null);
+        // The auth session manager handles definitive 401 refresh rejection.
+        // Permission and network errors must not discard an otherwise valid session.
         setStatus(error.message || '관심팀을 불러오지 못했습니다.');
       });
 
