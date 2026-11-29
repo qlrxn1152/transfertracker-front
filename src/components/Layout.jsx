@@ -1,4 +1,5 @@
-import { NavLink, Outlet } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import './Layout.css';
 import GlobalSearch from './GlobalSearch';
 import ClientPreferences from './ClientPreferences';
@@ -17,6 +18,10 @@ function NavItem({ to, children, icon, end = false, className = '' }) {
 }
 
 export default function Layout({ sample, teams, onPlayerOpen, session, onLogout }) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const location = useLocation();
+  useEffect(() => setMenuOpen(false), [location.pathname, location.hash]);
+
   return (
     <div className="app-shell">
       <a className="skip-link" href="#main-content">본문으로 건너뛰기</a>
@@ -51,7 +56,7 @@ export default function Layout({ sample, teams, onPlayerOpen, session, onLogout 
           <div className="app-header-actions">
             <ClientPreferences />
             {session ? <NavLink className="app-account-link" to="/account">{session.loginId}</NavLink> : <NavLink className="app-account-link" to="/login">로그인</NavLink>}
-            <AppMenu session={session} onLogout={onLogout} />
+            <AppMenu session={session} onLogout={onLogout} open={menuOpen} onOpenChange={setMenuOpen} />
           </div>
         </div>
       </header>
@@ -72,11 +77,16 @@ export default function Layout({ sample, teams, onPlayerOpen, session, onLogout 
       </main>
       <nav className="app-mobile-nav" aria-label="모바일 주요 메뉴">
         <NavItem end to="/" icon="⌂">홈</NavItem>
-        <NavItem to="/posts" icon="↔">이적</NavItem>
-        <NavItem to="/fixtures" icon="♜">경기</NavItem>
-        <NavItem to="/leagues" icon="▦">리그</NavItem>
-        <NavItem to="/account#favorite-teams" icon="☆">관심</NavItem>
-        <NavItem to="/account" icon="♙">MY</NavItem>
+        <NavItem to="/posts" icon="↔">소식</NavItem>
+        <NavItem to="/transfers" icon="✓">이적</NavItem>
+        <NavItem to="/teams" icon="◇">팀</NavItem>
+        <NavItem to="/players" icon="♙">선수</NavItem>
+        <button type="button" className={`app-nav-link app-mobile-more ${menuOpen ? 'active' : ''}`}
+          aria-haspopup="dialog" aria-expanded={menuOpen} aria-controls="veyro-app-menu"
+          onClick={() => setMenuOpen(true)}>
+          <span className="app-nav-icon" aria-hidden="true">☰</span>
+          <span>더보기</span>
+        </button>
       </nav>
       <KeyboardShortcuts />
     </div>

@@ -236,3 +236,88 @@
   .fixture-team-logo { width: 25px; height: 25px; }
   .fixture-team strong { font-size: 9px !important; }
 }
+
+
+/* Native dialog is in the browser top layer, not the sticky header's
+   transformed/backdrop-filter containing block. Desktop keeps its sidebar. */
+.app-menu.app-menu-dialog {
+  box-sizing: border-box;
+  position: fixed !important;
+  margin: 0 !important;
+  min-width: 0 !important;
+  padding: 17px !important;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  color: var(--v-text);
+  border: 1px solid var(--v-line-strong) !important;
+  background: var(--v-surface) !important;
+}
+.app-menu.app-menu-dialog:not([open]) { display: none !important; }
+.app-menu.app-menu-dialog::backdrop { background: rgba(0, 0, 0, .55); }
+.app-menu-dialog .app-menu-head button { min-width: 44px; min-height: 44px; }
+.app-menu-dialog .app-menu-shortcuts a { min-height: 60px; overflow-wrap: anywhere; }
+.app-menu-dialog .app-menu-row { min-height: 44px; }
+@media (min-width: 1101px) {
+  .app-menu.app-menu-dialog {
+    top: 74px !important; right: 28px !important; bottom: auto !important; left: auto !important;
+    width: min(360px, calc(100vw - 56px)) !important;
+    max-height: calc(100dvh - 100px) !important;
+    transform: none !important;
+  }
+}
+@media (max-width: 1100px) {
+  .app-header-inner { gap: 8px !important; padding-inline: 12px !important; }
+  .app-header .global-search { flex: 1 1 0 !important; width: auto !important; min-width: 0; margin: 0 !important; }
+  .app-header .global-search-box { width: 100% !important; min-width: 0 !important; box-sizing: border-box; }
+  .app-header .global-search-box kbd { display: none; }
+  .app-header-actions { flex: 0 0 auto; }
+  .app-header .app-menu-trigger {
+    flex: none; width: 44px !important; height: 44px !important;
+    min-width: 44px !important; min-height: 44px !important; padding: 0 !important;
+    touch-action: manipulation;
+  }
+  .app-header .global-search-panel {
+    position: fixed; left: 12px; right: 12px;
+    top: calc(62px + env(safe-area-inset-top));
+    width: auto !important; max-height: min(520px, 60dvh);
+  }
+  .app-header { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+  .app-menu.app-menu-dialog {
+    top: auto !important; right: 12px !important;
+    bottom: calc(12px + env(safe-area-inset-bottom)) !important; left: 12px !important;
+    width: auto !important; max-width: 480px !important;
+    max-height: calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) !important;
+    margin-inline: auto !important; transform: none !important;
+  }
+  .app-mobile-nav { box-sizing: border-box; }
+  .app-mobile-nav .app-nav-link { min-height: 48px; padding: 5px 1px !important; font-size: 10px !important; }
+  .app-mobile-nav .app-mobile-more { background: transparent; font-family: inherit; cursor: pointer; }
+  .app-mobile-nav .app-mobile-more.active { background: rgba(52,120,246,.16); }
+  .app-main { padding-bottom: calc(94px + env(safe-area-inset-bottom)) !important; }
+}
+@media (max-width: 760px) {
+  .transfer-story-feed { grid-template-columns: minmax(0, 1fr) !important; }
+  .transfer-story-club strong { white-space: normal; overflow-wrap: anywhere; }
+  .transfer-story-actions { flex-wrap: wrap; }
+  .transfer-story-actions .content-actions { flex-wrap: wrap; }
+  .team-detail-tabs { display: flex; overflow-x: auto; }
+  .team-detail-tabs > * { flex: 0 0 auto; }
+}
+
+@media (max-width: 760px) {
+  .league-section .team-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .league-section .team-card { min-width: 0; min-height: 116px; padding: 13px; gap: 5px; }
+  .league-section .team-card strong { font-size: 14px; overflow-wrap: anywhere; }
+  .league-section .team-card small { font-size: 9px; overflow-wrap: anywhere; }
+  .team-detail-view, .team-detail-layout, .team-detail-main, .team-detail-sidebar { min-width: 0; max-width: 100%; }
+  .team-detail-layout, .team-transfer-columns { grid-template-columns: minmax(0, 1fr) !important; }
+  .team-detail-sidebar { position: static !important; }
+  .team-detail-quick-actions { display: flex; flex-wrap: wrap; }
+  .team-detail-tabs button { min-height: 44px; white-space: nowrap; }
+  #team-overview, #team-transfers, #team-news, #team-squad { scroll-margin-top: calc(78px + env(safe-area-inset-top)); }
+  .post-card-foot { flex-wrap: wrap; }
+  .post-card-foot .content-actions { display: flex !important; flex-wrap: wrap; }
+}
+@media (max-width: 340px) {
+  .league-section .team-grid { grid-template-columns: minmax(0, 1fr); }
+}
