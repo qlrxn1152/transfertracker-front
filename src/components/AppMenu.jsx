@@ -94,7 +94,7 @@ export default function AppMenu({ session, onLogout, open, onOpenChange }) {
             <button className="app-menu-row" type="button" onClick={() => { close(); openClientTool('veyro:open-shortcuts'); }}><span>⌨</span><b>키보드 단축키</b><i>›</i></button>
           </section>
         </dialog>, document.body
-      )
+      )}
     </>
   );
 }
