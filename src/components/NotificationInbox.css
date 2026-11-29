@@ -1,0 +1,15 @@
+.notification-bell{position:relative;display:grid;place-items:center;flex:none;width:44px;height:44px;border:1px solid var(--v-line-soft);border-radius:9px;color:var(--v-text);background:var(--v-surface-raised);text-decoration:none}
+.notification-count{position:absolute;right:-4px;top:-4px;border-radius:20px;padding:2px 5px;background:#3478f6;color:white;font-size:10px;font-weight:800;line-height:1.2;min-width:16px;text-align:center}
+.notification-page{max-width:760px!important;margin-inline:auto;color:var(--v-text)}
+.notification-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
+.notification-heading h1{margin:4px 0;font-size:30px}.notification-heading p:last-child{font-size:13px;color:var(--v-text-muted)}
+.notification-heading button,.notification-filters button,.notification-more,.notification-read{min-height:42px;padding:8px 12px;border:1px solid var(--v-line-soft);border-radius:9px;background:var(--v-surface-raised);color:var(--v-text);font:inherit;font-size:12px;cursor:pointer}
+.notification-page button:disabled{opacity:.55;cursor:default}
+.notification-filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.notification-filters button[aria-pressed=true]{background:#3478f6;color:white}
+.notification-list{display:grid;gap:8px}.notification-item{display:flex;align-items:center;gap:6px;border:1px solid var(--v-line-soft);border-radius:12px;background:var(--v-surface);padding:10px;min-width:0}
+.notification-item.unread{border-color:rgba(52,120,246,.6);background:var(--v-surface-raised)}
+.notification-open{display:flex;align-items:flex-start;gap:12px;text-align:left;min-width:0;flex:1;padding:8px 2px;border:0;background:none;color:inherit;cursor:pointer}
+.notification-type-icon{display:grid;place-items:center;width:38px;height:38px;flex:none;border-radius:10px;background:rgba(52,120,246,.15);color:#83adff;font-size:20px}
+.notification-copy{display:grid;gap:6px;min-width:0;overflow-wrap:anywhere;font-size:13px}.notification-copy strong{display:flex;align-items:center;gap:7px;font-size:13px}.notification-copy i{width:8px;height:8px;background:#3478f6;border-radius:50%}.notification-copy time,.notification-status{color:var(--v-text-muted);font-size:11px}
+.notification-more{display:block;margin:18px auto;min-width:130px}
+@media(max-width:760px){.notification-heading h1{font-size:25px}.notification-heading{align-items:flex-start}.notification-bell{width:44px;height:44px}.notification-item{padding:8px}.notification-open{gap:8px}.notification-read{padding:7px;flex:none}.app-header .global-search{min-width:0!important}}
