@@ -38,6 +38,7 @@ export default function PostPushManager({ session }) {
     let disposed = false;
 
     listenForForegroundMessages((payload) => {
+      window.dispatchEvent(new Event('veyro:notifications-changed'));
       const postId = postIdFrom(payload);
       const title = payload?.notification?.title || 'VEYRO';
       const body = payload?.notification?.body || '새 게시물이 등록됐습니다.';

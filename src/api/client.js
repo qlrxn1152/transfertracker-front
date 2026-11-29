@@ -307,3 +307,12 @@ export const syncPosts = (token, source) => request(
     token
   }
 );
+
+export const getNotificationUnreadCount = (token, signal) => request('/api/members/me/notifications/unread-count', { token, signal });
+export const getNotifications = (token, { cursor = null, unread = false } = {}, signal) => {
+  const params = new URLSearchParams({ unread: String(unread) });
+  if (cursor != null) params.set('cursor', String(cursor));
+  return request('/api/members/me/notifications?' + params, { token, signal });
+};
+export const markNotificationRead = (token, id) => request('/api/members/me/notifications/' + encodeURIComponent(id) + '/read', { token, method: 'PATCH' });
+export const markAllNotificationsRead = token => request('/api/members/me/notifications/read-all', { token, method: 'PATCH' });

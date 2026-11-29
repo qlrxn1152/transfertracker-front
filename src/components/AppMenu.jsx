@@ -62,6 +62,7 @@ export default function AppMenu({ session, onLogout, open, onOpenChange }) {
               <Link to="/players" onClick={close}><b>♙</b><span>선수</span></Link>
               <Link to={session ? "/account#favorite-teams" : "/login"} onClick={close}><b>☆</b><span>관심</span></Link>
               <Link to={session ? "/account" : "/login"} onClick={close}><b>◎</b><span>MY</span></Link>
+              <Link to="/notifications" onClick={close}><b>♢</b><span>알림함</span></Link>
             </nav>
           </section>
 

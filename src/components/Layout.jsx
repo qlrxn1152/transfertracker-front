@@ -5,6 +5,7 @@ import GlobalSearch from './GlobalSearch';
 import ClientPreferences from './ClientPreferences';
 import KeyboardShortcuts from './KeyboardShortcuts';
 import AppMenu from './AppMenu';
+import NotificationBell from './NotificationBell';
 
 const navClass = ({ isActive }) => `app-nav-link ${isActive ? 'active' : ''}`;
 
@@ -55,6 +56,7 @@ export default function Layout({ sample, teams, onPlayerOpen, session, onLogout 
           <GlobalSearch sample={sample} teams={teams} onPlayerOpen={onPlayerOpen} />
           <div className="app-header-actions">
             <ClientPreferences />
+            <NotificationBell session={session} />
             {session ? <NavLink className="app-account-link" to="/account">{session.loginId}</NavLink> : <NavLink className="app-account-link" to="/login">로그인</NavLink>}
             <AppMenu session={session} onLogout={onLogout} open={menuOpen} onOpenChange={setMenuOpen} />
           </div>

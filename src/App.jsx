@@ -11,6 +11,7 @@ import TeamsPage from './pages/TeamsPage';
 import TeamDetailPage from './pages/TeamDetailPage';
 import PlayersPage from './pages/PlayersPage';
 import AccountPage from './pages/AccountPage';
+import NotificationsPage from './pages/NotificationsPage';
 import FixturesPage from './pages/FixturesPage';
 import LeaguesPage from './pages/LeaguesPage';
 import KakaoAuthCallbackPage from './pages/KakaoAuthCallbackPage';
@@ -35,6 +36,7 @@ function analyticsPageName(pathname) {
   if (pathname === '/players') return 'players';
   if (pathname === '/login') return 'login';
   if (pathname === '/signup') return 'signup';
+  if (pathname === '/notifications') return 'notifications';
   if (pathname === '/account') return 'account';
   if (pathname === '/auth/kakao/callback') return 'kakao_login_callback';
   return 'other';
@@ -283,6 +285,7 @@ function AppRoutes() {
               />
             }
           />
+          <Route path="/notifications" element={<NotificationsPage session={session} sessionReady={sessionReady} />} />
           <Route path="/fixtures" element={<FixturesPage teams={teams} />} />
           <Route path="/fixtures/:fixtureId" element={<FixturesPage teams={teams} />} />
           <Route path="/leagues" element={<LeaguesPage teams={teams} onPlayerOpen={openPlayer} />} />
