@@ -390,3 +390,41 @@ select option{background:var(--v-surface-raised);color:var(--v-text)}
   box-shadow:none!important;
 }
 .player-detail-close:hover{background:var(--v-surface-hover)!important;color:#c9daff!important}
+
+/* MOBILE_VIEW_PREFERENCES_LAYOUT_V1
+   The legacy global dialog rule makes every form a horizontal flex row.
+   On phones that squeezes the settings controls into narrow columns, so the
+   menu appears to open an empty or broken panel.  This dialog is a form, but
+   its sections are a vertical settings list. */
+.client-preferences-dialog{
+  width:min(430px,calc(100vw - 24px))!important;
+  max-width:calc(100vw - 24px)!important;
+  max-height:calc(100dvh - 32px)!important;
+  overflow:auto!important;
+}
+.client-preferences-dialog form{
+  display:block!important;
+  width:100%!important;
+  min-width:0!important;
+  padding:18px!important;
+}
+.client-preferences-dialog fieldset{
+  display:grid!important;
+  grid-template-columns:1fr!important;
+  gap:10px!important;
+  min-width:0!important;
+  margin:14px 0!important;
+  padding:12px!important;
+}
+.client-preferences-dialog label{
+  min-width:0!important;
+  white-space:nowrap!important;
+}
+.client-preferences-dialog .client-preferences-toggle{
+  display:flex!important;
+  margin:16px 0 2px!important;
+}
+@media(max-width:360px){
+  .client-preferences-dialog form{padding:15px!important}
+  .client-preferences-dialog fieldset{padding:10px!important}
+}
