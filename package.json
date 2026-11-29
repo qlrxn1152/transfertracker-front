@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "build:ait:web": "vite build --mode ait",
     "build:ait": "npm run build:ait:web && ait build",
-    "deploy:ait": "ait deploy"
+    "deploy:ait": "ait deploy",
+    "test:auth": "node --test test/authSession.test.js"
   },
   "dependencies": {
     "@apps-in-toss/web-framework": "^3.5.0",
