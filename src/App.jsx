@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { BrowserRouter, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { Analytics } from '@vercel/analytics/react';
 import Layout from './components/Layout';
@@ -21,7 +21,7 @@ import { leagueName } from './utils';
 import { trackPageView } from './firebase/analytics';
 import PostPushManager from './components/PostPushManager';
 
-const SESSION_STORAGE_KEY = 'transfertracker.session';
+import { authSession, isLegacyPlatform } from './api/authSession';
 
 function analyticsPageName(pathname) {
   if (pathname === '/') return 'home';
@@ -40,15 +40,6 @@ function analyticsPageName(pathname) {
   return 'other';
 }
 
-function readStoredSession() {
-  try {
-    const value = JSON.parse(localStorage.getItem(SESSION_STORAGE_KEY) || 'null');
-    return value?.accessToken ? value : null;
-  } catch {
-    return null;
-  }
-}
-
 function AppRoutes() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -60,7 +51,9 @@ function AppRoutes() {
   const [playerId, setPlayerId] = useState(null);
   const [selectedTransfer, setSelectedTransfer] = useState(null);
   const [postTeamId, setPostTeamId] = useState('all');
-  const [session, setSession] = useState(readStoredSession);
+  const session = useSyncExternalStore(authSession.subscribe, authSession.getSession, authSession.getSession);
+  const [sessionReady, setSessionReady] = useState(false);
+  const [authNotice, setAuthNotice] = useState('');
   const [playerFollowRefresh, setPlayerFollowRefresh] = useState(0);
   const lastTrackedPath = useRef('');
 
@@ -74,10 +67,39 @@ function AppRoutes() {
     });
   }, [location.pathname]);
 
-  function updateSession(nextSession) {
-    setSession(nextSession);
-    if (nextSession) localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(nextSession));
-    else localStorage.removeItem(SESSION_STORAGE_KEY);
+  const updateSession = useCallback(nextSession => {
+    // Web login and OAuth already publish their authoritative session in the auth manager.
+    // Do not republish a stale callback result after another tab changes accounts.
+    if (isLegacyPlatform) authSession.acceptSession(nextSession);
+    setAuthNotice('');
+  }, []);
+
+  const restoreLogin = useCallback(async () => {
+    try {
+      await authSession.restoreSession();
+      setAuthNotice('');
+    } catch {
+      setAuthNotice('로그인 상태를 확인하지 못했습니다. 다시 시도해 주세요.');
+    } finally {
+      setSessionReady(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    const stop = authSession.startCrossTabSync();
+    // The OAuth callback completes its own one-time restoration.
+    if (window.location.pathname === '/auth/kakao/callback') setSessionReady(true);
+    else void restoreLogin();
+    return stop;
+  }, [restoreLogin]);
+
+  async function logout() {
+    try {
+      await authSession.logout();
+      setAuthNotice('');
+    } catch {
+      setAuthNotice('로그아웃 요청에 실패했습니다. 네트워크 연결을 확인하고 다시 시도해 주세요.');
+    }
   }
 
   useEffect(() => {
@@ -206,6 +228,11 @@ function AppRoutes() {
   return (
     <>
       <PostPushManager session={session} />
+      {authNotice && <div className="auth-session-notice" role="alert">
+        <span>{authNotice}</span>
+        <button type="button" onClick={authNotice.startsWith('로그아웃') ? logout : restoreLogin}>다시 시도</button>
+        <button type="button" aria-label="알림 닫기" onClick={() => setAuthNotice('')}>×</button>
+      </div>}
       <Routes>
         <Route
           element={
@@ -216,7 +243,7 @@ function AppRoutes() {
               onToggleSample={toggleSample}
               connection={connection}
               session={session}
-              onLogout={() => updateSession(null)}
+              onLogout={logout}
             />
           }
         >
@@ -299,6 +326,7 @@ function AppRoutes() {
           <Route
             path="/account"
             element={
+              !sessionReady ? <section className="view"><div className="empty">로그인 상태 확인 중...</div></section> :
               <AccountPage
                 mode="account"
                 teams={teams}

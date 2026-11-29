@@ -1,10 +1,46 @@
 import { createReadStream, existsSync, statSync } from 'node:fs';
-import { createServer } from 'node:http';
+import { createServer, request as httpRequest } from 'node:http';
+import { request as httpsRequest } from 'node:https';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('./dist', import.meta.url));
 const port = Number(process.env.PORT || 4173);
+const authTarget = new URL(process.env.AUTH_API_PROXY_TARGET || 'https://transfertracker-api-production.up.railway.app');
+if (!['http:', 'https:'].includes(authTarget.protocol)) throw new Error('Invalid AUTH_API_PROXY_TARGET');
+const authPaths = new Map([
+  ['/api/members/login', 'POST'], ['/api/auth/refresh', 'POST'], ['/api/auth/logout', 'POST'],
+  ['/api/auth/kakao/authorize', 'GET'], ['/api/auth/kakao/callback', 'GET']
+]);
+
+function proxyAuth(client, response, url) {
+  // Only the fixed allowlisted auth endpoints can be proxied. Never take the
+  // destination host from a request, and preserve multiple Set-Cookie headers.
+  const destination = new URL(url.pathname + url.search, authTarget.origin);
+  const headers = {};
+  for (const name of ['accept', 'content-type', 'content-length', 'cookie', 'origin', 'x-veyro-auth', 'user-agent']) {
+    if (client.headers[name] !== undefined) headers[name] = client.headers[name];
+  }
+  const send = destination.protocol === 'https:' ? httpsRequest : httpRequest;
+  const upstream = send(destination, { method: client.method, headers }, result => {
+    const responseHeaders = { 'Cache-Control': 'no-store' };
+    for (const name of ['content-type', 'set-cookie', 'location', 'www-authenticate']) {
+      if (result.headers[name] !== undefined) responseHeaders[name] = result.headers[name];
+    }
+    response.writeHead(result.statusCode || 502, responseHeaders);
+    result.pipe(response);
+    result.on('error', () => response.destroy());
+  });
+  upstream.setTimeout(15000, () => upstream.destroy(new Error('Auth proxy timeout')));
+  upstream.on('error', () => {
+    if (response.headersSent) return response.destroy();
+    response.writeHead(502, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+    response.end(JSON.stringify({ message: '인증 서버에 연결하지 못했습니다.' }));
+  });
+  client.on('aborted', () => upstream.destroy());
+  response.on('close', () => { if (!response.writableEnded) upstream.destroy(); });
+  client.pipe(upstream);
+}
 
 const contentTypes = {
   '.css': 'text/css; charset=utf-8',
@@ -32,6 +68,16 @@ function resolveFile(urlPath) {
 }
 
 createServer((request, response) => {
+  const url = new URL(request.url || '/', 'http://localhost');
+  if (authPaths.has(url.pathname)) {
+    if (authPaths.get(url.pathname) !== request.method) {
+      response.writeHead(405, { 'Cache-Control': 'no-store' });
+      response.end();
+      return;
+    }
+    proxyAuth(request, response, url);
+    return;
+  }
   if (request.method !== 'GET' && request.method !== 'HEAD') {
     response.writeHead(405);
     response.end();

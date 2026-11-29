@@ -1,6 +1,14 @@
 {
   "rewrites": [
     {
+      "source": "/api/members/login",
+      "destination": "https://transfertracker-api-production.up.railway.app/api/members/login"
+    },
+    {
+      "source": "/api/auth/:path*",
+      "destination": "https://transfertracker-api-production.up.railway.app/api/auth/:path*"
+    },
+    {
       "source": "/transfers",
       "destination": "/index.html"
     },
@@ -19,6 +27,26 @@
     {
       "source": "/:path*",
       "destination": "/index.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/api/members/login",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    },
+    {
+      "source": "/api/auth/:path*",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
     }
   ]
 }

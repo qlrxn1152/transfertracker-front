@@ -1,3 +1,5 @@
+import { authSession, HttpError, isLegacyPlatform } from './authSession';
+
 const CURRENT_PRODUCTION_API_URL = 'https://transfertracker-api-production.up.railway.app';
 const configuredApiBaseUrl = String(import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '');
 // 초기 Railway 서비스 주소가 로컬 환경 파일에 남아 있어도 현재 운영 API를 사용한다.
@@ -22,19 +24,34 @@ async function readErrorMessage(response, fallback) {
 }
 
 async function request(path, options = {}) {
-  const response = await fetch(apiUrl(path, options.baseUrl), {
+  const { token, baseUrl, headers, ...fetchOptions } = options;
+  const authContext = token ? authSession.context(token) : null;
+  if (token && !authContext) throw new HttpError(401, '로그인 상태가 변경되었습니다. 다시 시도해 주세요.');
+
+  const send = bearer => fetch(apiUrl(path, baseUrl), {
     cache: 'no-store',
-    ...options,
+    ...fetchOptions,
     headers: {
       Accept: 'application/json',
-      ...(options.body ? { 'Content-Type': 'application/json' } : {}),
-      ...(options.token ? { Authorization: `Bearer ${options.token}` } : {}),
-      ...(options.headers || {})
+      ...(fetchOptions.body ? { 'Content-Type': 'application/json' } : {}),
+      ...(bearer ? { Authorization: `Bearer ${bearer}` } : {}),
+      ...(headers || {})
     }
   });
 
+  const sentToken = authContext?.accessToken ?? token;
+  let response = await send(sentToken);
+
+  // Retry exactly once, and only for an explicit authentication rejection.
+  // Never replay on a network error, 403, or a different logged-in account.
+  if (response.status === 401 && authContext && !fetchOptions.signal?.aborted) {
+    const refreshed = await authSession.refreshAfterUnauthorized(authContext, sentToken);
+    if (fetchOptions.signal?.aborted) throw new DOMException('Aborted', 'AbortError');
+    if (refreshed) response = await send(refreshed.accessToken);
+  }
+
   if (!response.ok) {
-    throw new Error(await readErrorMessage(response, `요청 실패 (${response.status})`));
+    throw new HttpError(response.status, await readErrorMessage(response, `요청 실패 (${response.status})`));
   }
 
   if (response.status === 204) return null;
@@ -203,14 +220,15 @@ export const signUpMember = ({ loginId, password }) => request('/api/members/sig
   body: JSON.stringify({ loginId, password })
 });
 
-export const loginMember = ({ loginId, password }) => request('/api/members/login', {
-  method: 'POST',
-  body: JSON.stringify({ loginId, password })
-});
+export const loginMember = ({ loginId, password }) => isLegacyPlatform
+  ? request('/api/members/login', { method: 'POST', body: JSON.stringify({ loginId, password }) })
+  : authSession.login({ loginId, password });
 
 // 카카오 인증은 서버가 client secret으로 인가 코드를 교환해야 하므로,
 // 브라우저는 이 시작 URL로만 이동한다.
-export const getKakaoLoginUrl = () => apiUrl('/api/auth/kakao/authorize');
+export const getKakaoLoginUrl = () => isLegacyPlatform
+  ? apiUrl('/api/auth/kakao/authorize')
+  : '/api/auth/kakao/authorize?web=true';
 
 export const getMyMemberId = (token, signal) => request('/api/members/me', { token, signal });
 export const getFavoriteTeams = (token, signal) =>
