@@ -174,7 +174,7 @@ function normalizeFollowedJournalistPostsResponse(response) {
   };
 }
 
-export const getTeamDetail = (teamId, signal) => getJson(`/api/teams/test/${teamId}`, signal)
+export const getTeamDetail = (teamId, signal) => getJson(`/api/teams/${teamId}/detail`, signal)
   .then(response => ({ ...response, posts: normalizePostsResponse(response?.posts) }));
 
 export const getPostSources = signal => getJson('/api/posts/sources', signal);
