@@ -21,7 +21,7 @@ import { leagueName } from './utils';
 import { trackPageView } from './firebase/analytics';
 import PostPushManager from './components/PostPushManager';
 
-import { authSession } from './api/authSession';
+import { authSession, isLegacyPlatform } from './api/authSession';
 
 function analyticsPageName(pathname) {
   if (pathname === '/') return 'home';
@@ -68,7 +68,9 @@ function AppRoutes() {
   }, [location.pathname]);
 
   const updateSession = useCallback(nextSession => {
-    authSession.acceptSession(nextSession);
+    // Web login and OAuth already publish their authoritative session in the auth manager.
+    // Do not republish a stale callback result after another tab changes accounts.
+    if (isLegacyPlatform) authSession.acceptSession(nextSession);
     setAuthNotice('');
   }, []);
 
