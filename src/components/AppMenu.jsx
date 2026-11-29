@@ -15,7 +15,10 @@ export default function AppMenu({ session, onLogout, open, onOpenChange }) {
     if (!open && dialog.open) dialog.close();
   }, [open]);
 
-  const close = () => onOpenChange(false);
+  const close = () => {
+    if (dialogRef.current?.open) dialogRef.current.close();
+    onOpenChange(false);
+  };
 
   return (
     <>
