@@ -3,7 +3,9 @@ import { Link, useNavigate } from 'react-router-dom';
 import { formatPostDate, postTransferFlag } from '../utils';
 import ContentActions from './ContentActions';
 import JournalistAvatar from './JournalistAvatar';
-import { isPostRead, markPostRead } from '../utils/clientStore';
+import { isPostRead, markPostRead, isBookmarked, toggleBookmark } from '../utils/clientStore';
+import TransferPostSubject from './TransferPostSubject';
+import { transferPresentation } from './transferPreview';
 
 function fallbackSource(post) {
   const name = String(post.source || post.journalist || 'Unknown').replaceAll('_', ' ');
@@ -52,22 +54,30 @@ export default function PostCard({ post, sourceProfile, sample, onRead, onPlayer
   const source = sourceProfile || fallbackSource(post);
   const readKey = `post:${post.postId ?? post.externalPostId ?? `${post.source}-${post.postCreatedAt}`}`;
   const [read, setRead] = useState(() => isPostRead(readKey));
+  const [bookmarked, setBookmarked] = useState(() => isBookmarked(readKey));
 
   useEffect(() => {
-    const refresh = () => setRead(isPostRead(readKey));
+    const refresh = () => { setRead(isPostRead(readKey)); setBookmarked(isBookmarked(readKey)); };
+    refresh();
     window.addEventListener('veyro-client-store', refresh);
     return () => window.removeEventListener('veyro-client-store', refresh);
   }, [readKey]);
 
   const original = !sample && /^\d{1,30}$/.test(String(post.externalPostId || ''))
-    ? `https://x.com/${source.handle}/status/${post.externalPostId}`
+    ? `https://x.com/${source.handle || 'i/web'}/status/${post.externalPostId}`
     : null;
 
   const flag = postTransferFlag(post);
   const photo = imageUrl(post);
-  const displayContent = post.content || '';
+  const presentation = flag === true ? transferPresentation(post.transferPreview) : null;
   const postId = post.postId ?? post.id;
   const { headline, summary } = postCopy(post);
+  const actionItem = { key: readKey, type: 'post', title: `${source.name} · ${post.content ?? '기자 소식'}`, summary: post.content ?? '', path: postId ? `/posts/${postId}` : '/posts' };
+
+  function bookmark(event) {
+    event.stopPropagation();
+    setBookmarked(toggleBookmark(actionItem));
+  }
 
   function markRead() {
     if (read) return;
@@ -88,14 +98,14 @@ export default function PostCard({ post, sourceProfile, sample, onRead, onPlayer
   }
 
   function handleKeyDown(event) {
-    if (event.key !== 'Enter' && event.key !== ' ') return;
+    if (event.target !== event.currentTarget || (event.key !== 'Enter' && event.key !== ' ')) return;
     event.preventDefault();
     openDetail(event);
   }
 
   return (
     <article
-      className={`post-card ${read ? 'is-read' : 'is-unread'}`}
+      className={`post-card ${read ? 'is-read' : 'is-unread'} ${presentation ? 'transfer-news-card' : ''}`}
       onClick={openDetail}
       onKeyDown={handleKeyDown}
       role="link"
@@ -104,13 +114,15 @@ export default function PostCard({ post, sourceProfile, sample, onRead, onPlayer
     >
       <div className="post-card-head">
         <span className={`post-status ${flag === true ? 'transfer' : ''}`}>
-          {flag === true ? '이적 관련' : '기자 소식'}
+          {presentation?.stageLabel || (flag === true ? '이적 관련' : '기자 소식')}
         </span>
         <time>{formatPostDate(post.postCreatedAt)}</time>
         <span className={`post-read-badge ${read ? 'read' : 'unread'}`} aria-label={read ? '읽음' : '새 글'}><i aria-hidden="true" /></span>
       </div>
 
-      {(post.playerName || post.teamName) && (
+      {presentation && <TransferPostSubject presentation={presentation} onPlayerOpen={onPlayerOpen} bookmarked={bookmarked} onBookmark={bookmark} />}
+
+      {!presentation && (post.playerName || post.teamName) && (
         <div className="post-subject">
           <span className="post-subject-mark" aria-hidden="true">{(post.playerName || post.teamName || 'V').slice(0, 1)}</span>
           <div>
@@ -125,7 +137,7 @@ export default function PostCard({ post, sourceProfile, sample, onRead, onPlayer
         {summary && <p className="post-content">{summary}</p>}
       </div>
 
-      {(post.teamName || post.playerName) && (
+      {!presentation && (post.teamName || post.playerName) && (
         <div className="post-related" aria-label="관련 대상">
           <span>관련</span>
           {post.teamName && (
@@ -159,13 +171,8 @@ export default function PostCard({ post, sourceProfile, sample, onRead, onPlayer
         <span className="post-source"><JournalistAvatar source={source} className="post-avatar" /><b>{source.name}</b></span>
         <ContentActions
           compact
-          item={{
-            key: readKey,
-            type: 'post',
-            title: `${source.name} · ${post.content ?? '기자 소식'}`,
-            summary: post.content ?? '',
-            path: postId ? `/posts/${postId}` : '/posts'
-          }}
+          item={actionItem}
+          hideSave={Boolean(presentation)}
           card
         />
         {original && (
