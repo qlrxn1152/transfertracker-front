@@ -8,6 +8,8 @@ import { markPostRead } from '../utils/clientStore';
 import ContentActions from '../components/ContentActions';
 import JournalistAvatar from '../components/JournalistAvatar';
 import LoadingPlaceholder from '../components/LoadingPlaceholder';
+import TransferPostSubject from '../components/TransferPostSubject';
+import { postTransferPresentations } from '../components/transferPreview';
 import './PostDetailPage.css';
 
 function fallbackSource(post) {
@@ -40,7 +42,7 @@ function findSamplePost(postId) {
     .find(post => String(post.postId) === String(postId)) || null;
 }
 
-export default function PostDetailPage({ sample, teams }) {
+export default function PostDetailPage({ sample, teams = [], onPlayerOpen }) {
   const { postId } = useParams();
   const [state, setState] = useState({ loading: true, post: null, sources: POST_SOURCES, error: '' });
 
@@ -107,7 +109,12 @@ export default function PostDetailPage({ sample, teams }) {
   }
 
   const post = state.post;
-  const source = state.sources.find(item => item.code === post.source) || fallbackSource(post);
+  const presentations = postTransferPresentations(post, postTransferFlag(post));
+  const nonTransfer = ['GENERAL_NEWS', 'MANAGER_CHANGE'].includes(post.newsType);
+  const status = presentations.length === 1 ? presentations[0].stageLabel
+    : presentations.length > 1 ? '이적 소식' : post.newsType === 'MANAGER_CHANGE' ? '감독 소식'
+      : !nonTransfer && postTransferFlag(post) === true ? '이적 관련' : '일반 게시물';
+  const source = state.sources.find(item => item.code === (post.source || post.journalist)) || fallbackSource(post);
   const content = typeof post.content === 'string' && post.content.trim() ? post.content.trim() : null;
   const photo = imageUrl(post);
   const externalId = String(post.externalPostId || '');
@@ -125,22 +132,28 @@ export default function PostDetailPage({ sample, teams }) {
       <Link className="post-detail-back" to="/posts">← 기자 소식 목록</Link>
       <header className="post-detail-head">
         <div className="post-detail-source"><JournalistAvatar source={source} className="post-detail-avatar" /><div><b>{source.name}</b>{source.handle && <small>@{source.handle}</small>}</div></div>
-        <time>{formatPostDate(post.postCreatedAt)}</time>
+        <time>{formatPostDate(post.postCreatedAt || post.contentCreatedAt)}</time>
       </header>
       <div className="post-detail-tags">
-        <span className={postTransferFlag(post) === true ? 'transfer' : ''}>{postTransferFlag(post) === true ? '↗ 이적 관련' : '일반 게시물'}</span>
+        <span className={!nonTransfer && (presentations.length || postTransferFlag(post) === true) ? 'transfer' : ''}>{status}</span>
         <span className="read">✓ 읽음</span>
       </div>
+      {presentations.length > 0 && <section className="post-detail-transfer-contexts" aria-label="보도된 이적 정보">
+        {presentations.map((presentation, index) => <div className="post-detail-transfer-context" key={index}>
+          {presentations.length > 1 && <small className="post-detail-transfer-stage">{presentation.stageLabel}</small>}
+          <TransferPostSubject presentation={presentation} onPlayerOpen={onPlayerOpen} />
+        </div>)}
+      </section>}
       <h1>{content || '내용이 없습니다.'}</h1>
       {photo && <figure className="post-detail-media"><img src={photo} alt={`${source.name} 게시물 첨부 이미지`} referrerPolicy="no-referrer" /></figure>}
       <footer className="post-detail-foot">
         <span>X 게시물</span>
-        {teamName && (
+        {!presentations.length && teamName && (
           <Link className="post-detail-team" to={team ? `/teams/${team.teamId}` : '/teams'}>
             <i>{teamName.slice(0, 1)}{team && logoUrl(team.logoUrl) && <img src={team.logoUrl} alt="" referrerPolicy="no-referrer" />}</i>{teamName} 관련 팀 보기 →
           </Link>
         )}
-        {playerName && (
+        {!presentations.length && playerName && (
           <Link className="post-detail-player" to={playerId ? `/players?player=${playerId}` : '/players'}>
             <i>P</i>{playerName} 선수 정보 보기 →
           </Link>
