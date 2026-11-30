@@ -69,7 +69,11 @@ export default function PostCard({ post, sourceProfile, sample, onRead, onPlayer
 
   const flag = postTransferFlag(post);
   const photo = imageUrl(post);
-  const presentation = flag === true ? transferPresentation(post.transferPreview) : null;
+  const nonTransfer = ['GENERAL_NEWS', 'MANAGER_CHANGE'].includes(post.newsType);
+  const contexts = !nonTransfer && Array.isArray(post.transferContexts)
+    ? post.transferContexts.map(transferPresentation).filter(Boolean) : [];
+  const presentation = contexts[0] || (!nonTransfer && flag === true ? transferPresentation(post.transferPreview) : null);
+  const presentations = contexts.length ? contexts : presentation ? [presentation] : [];
   const postId = post.postId ?? post.id;
   const { headline, summary } = postCopy(post);
   const actionItem = { key: readKey, type: 'post', title: `${source.name} · ${post.content ?? '기자 소식'}`, summary: post.content ?? '', path: postId ? `/posts/${postId}` : '/posts' };
@@ -114,13 +118,16 @@ export default function PostCard({ post, sourceProfile, sample, onRead, onPlayer
     >
       <div className="post-card-head">
         <span className={`post-status ${flag === true ? 'transfer' : ''}`}>
-          {presentation?.stageLabel || (flag === true ? '이적 관련' : '기자 소식')}
+          {presentation?.stageLabel || (nonTransfer ? (post.newsType === 'MANAGER_CHANGE' ? '감독 소식' : '기자 소식') : flag === true ? '이적 관련' : '기자 소식')}
         </span>
         <time>{formatPostDate(post.postCreatedAt)}</time>
         <span className={`post-read-badge ${read ? 'read' : 'unread'}`} aria-label={read ? '읽음' : '새 글'}><i aria-hidden="true" /></span>
       </div>
 
-      {presentation && <TransferPostSubject presentation={presentation} onPlayerOpen={onPlayerOpen} bookmarked={bookmarked} onBookmark={bookmark} />}
+      {presentations.map((item, index) => <div key={index}>
+        {presentations.length > 1 && <small>{item.stageLabel}</small>}
+        <TransferPostSubject presentation={item} onPlayerOpen={onPlayerOpen} bookmarked={bookmarked} onBookmark={index === 0 ? bookmark : null} />
+      </div>)}
 
       {!presentation && (post.playerName || post.teamName) && (
         <div className="post-subject">
