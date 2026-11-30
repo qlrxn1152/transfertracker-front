@@ -45,8 +45,8 @@ export default function TransferPostSubject({ presentation, onPlayerOpen, bookma
         <div>{teams.map(t => <TeamBadge key={t.teamId} team={t} />)}</div>
       </div>}
     </div>
-    <button type="button" className="transfer-subject-bookmark" aria-pressed={bookmarked} aria-label={bookmarked ? '저장 해제' : '나중에 보기 저장'} onClick={onBookmark}>
+    {onBookmark && <button type="button" className="transfer-subject-bookmark" aria-pressed={bookmarked} aria-label={bookmarked ? '저장 해제' : '나중에 보기 저장'} onClick={onBookmark}>
       <svg viewBox="0 0 24 24" width="22" height="22" fill={bookmarked ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16l-6-4-6 4z" /></svg>
-    </button>
+    </button>}
   </div>;
 }
