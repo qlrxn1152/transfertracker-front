@@ -1,0 +1,37 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { transferPresentation } from '../src/components/transferPreview.js';
+
+const player = { playerId: 1, playerName: 'Player', photoUrl: 'https://media.api-sports.io/football/players/1.png' };
+const from = { teamId: 2, teamName: 'Origin' };
+const to = { teamId: 3, teamName: 'Destination' };
+
+test('explicit distinct roles render direction and stage', () => {
+  const p = transferPresentation({ player, fromTeam: from, toTeam: to, stage: 'NEGOTIATING', relatedTeams: [from, to] });
+  assert.equal(p.directed, true);
+  assert.equal(p.stageLabel, '협상 중');
+});
+test('legacy mapped posts never infer direction or a stage', () => {
+  const p = transferPresentation({ player, relatedTeams: [from, to] });
+  assert.equal(p.directed, false);
+  assert.equal(p.stageLabel, '이적 관련');
+  assert.equal(p.teams.length, 2);
+});
+test('same club and contract extension never render arrow', () => {
+  assert.equal(transferPresentation({ player, fromTeam: from, toTeam: from }).directed, false);
+  assert.equal(transferPresentation({ player, fromTeam: from, toTeam: to, stage: 'CONTRACT_EXTENSION' }).directed, false);
+});
+test('unknown stage and missing player use neutral label', () => {
+  assert.equal(transferPresentation({ player, stage: 'UNKNOWN' }).stageLabel, '이적 관련');
+  assert.equal(transferPresentation({ relatedTeams: [from], stage: 'OFFICIAL' }).stageLabel, '이적 관련');
+});
+test('no preview or empty data keeps regular card', () => {
+  assert.equal(transferPresentation(null), null);
+  assert.equal(transferPresentation({ relatedTeams: [], relatedPlayers: [] }), null);
+});
+test('ambiguous subjects show related players without fabricated direction', () => {
+  const p = transferPresentation({ relatedPlayers: [player, { playerId: 4, playerName: 'Other' }], relatedTeams: [from, to] });
+  assert.equal(p.player, null);
+  assert.equal(p.players.length, 2);
+  assert.equal(p.directed, false);
+});
