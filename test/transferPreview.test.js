@@ -35,3 +35,10 @@ test('ambiguous subjects show related players without fabricated direction', () 
   assert.equal(p.players.length, 2);
   assert.equal(p.directed, false);
 });
+
+test('explicit single roles preserve their direction without guessing', () => {
+  assert.equal(transferPresentation({ player, fromTeam: from }).routeKind, 'origin');
+  assert.equal(transferPresentation({ player, toTeam: to }).routeKind, 'destination');
+  assert.equal(transferPresentation({ player, relatedTeams: [from] }).routeKind, null);
+  assert.equal(transferPresentation({ player, fromTeam: from, stage: 'CONTRACT_EXTENSION' }).routeKind, null);
+});
