@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { transferPresentation } from '../src/components/transferPreview.js';
+import { transferPresentation, postTransferPresentations } from '../src/components/transferPreview.js';
 
 const player = { playerId: 1, playerName: 'Player', photoUrl: 'https://media.api-sports.io/football/players/1.png' };
 const from = { teamId: 2, teamName: 'Origin' };
@@ -57,4 +57,12 @@ test('unmapped names render a route without fake ids', () => {
 test('text-only identical clubs never render direction', () => {
   const team = { teamId: null, teamName: 'Same Club' };
   assert.equal(transferPresentation({ player, fromTeam: team, toTeam: team }).directed, false);
+});
+
+test('detail and list use the same multi-context priority', () => {
+  const contexts = [{ player, fromTeam: from, toTeam: to }, { player, fromTeam: from }];
+  assert.equal(postTransferPresentations({ transferContexts: contexts }, false).length, 2);
+  assert.equal(postTransferPresentations({ newsType: 'MANAGER_CHANGE', transferContexts: contexts }, true).length, 0);
+  assert.equal(postTransferPresentations({ transferPreview: contexts[0], transferContexts: [] }, true).length, 1);
+  assert.equal(postTransferPresentations({ newsType: 'GENERAL_NEWS', transferPreview: contexts[0] }, true).length, 0);
 });
