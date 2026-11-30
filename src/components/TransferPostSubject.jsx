@@ -13,6 +13,7 @@ function EntityImage({ url, name, className }) {
 }
 
 function TeamBadge({ team }) {
+  if (team.teamId == null) return <span className="transfer-subject-team"><EntityImage name={team.teamName} className="transfer-subject-logo" /><span>{team.teamName}</span></span>;
   return <Link className="transfer-subject-team" to={'/teams/' + team.teamId}>
     <EntityImage key={team.logoUrl} url={logoUrl(team.logoUrl)} name={team.teamName} className="transfer-subject-logo" />
     <span>{team.teamName}</span>
@@ -20,6 +21,7 @@ function TeamBadge({ team }) {
 }
 
 function PlayerName({ player, onPlayerOpen }) {
+  if (player.playerId == null) return <strong className="transfer-subject-name">{player.playerName}</strong>;
   return onPlayerOpen
     ? <button type="button" className="transfer-subject-name" onClick={() => onPlayerOpen(Number(player.playerId))}>{player.playerName}</button>
     : <Link className="transfer-subject-name" to={'/players?player=' + encodeURIComponent(player.playerId)}>{player.playerName}</Link>;
@@ -28,7 +30,7 @@ function PlayerName({ player, onPlayerOpen }) {
 export default function TransferPostSubject({ presentation, onPlayerOpen, bookmarked, onBookmark }) {
   const { player, players, teams, from, to, routeKind } = presentation;
   return <div className="transfer-subject">
-    {player && <EntityImage key={player.photoUrl} url={photoUrl(player.photoUrl)} name={player.playerName} className="transfer-subject-portrait" />}
+    {player && <EntityImage key={player.photoUrl} url={player.photoUrl ? photoUrl(player.photoUrl) : null} name={player.playerName} className="transfer-subject-portrait" />}
     <div className="transfer-subject-main">
       {player ? <PlayerName player={player} onPlayerOpen={onPlayerOpen} /> : <strong className="transfer-subject-name">관련 선수·팀</strong>}
       {!player && players.length > 0 && <div className="transfer-subject-players">
