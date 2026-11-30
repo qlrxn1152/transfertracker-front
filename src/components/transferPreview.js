@@ -22,3 +22,11 @@ export function transferPresentation(preview) {
   return { player, players, teams, from, to, directed, routeKind,
     stageLabel: player && Object.hasOwn(STAGES, preview.stage) ? STAGES[preview.stage] : '이적 관련' };
 }
+
+export function postTransferPresentations(post, legacyFlag) {
+  if (['GENERAL_NEWS', 'MANAGER_CHANGE'].includes(post?.newsType)) return [];
+  const contexts = Array.isArray(post?.transferContexts) ? post.transferContexts.map(transferPresentation).filter(Boolean) : [];
+  if (contexts.length) return contexts;
+  const legacy = legacyFlag === true ? transferPresentation(post?.transferPreview) : null;
+  return legacy ? [legacy] : [];
+}
