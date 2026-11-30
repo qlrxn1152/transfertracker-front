@@ -17,7 +17,8 @@ export function transferPresentation(preview) {
   const to = preview.toTeam?.teamId && preview.toTeam?.teamName ? preview.toTeam : null;
   // An association alone never implies a transfer direction.
   const directed = Boolean(player && from && to && String(from.teamId) !== String(to.teamId) && preview.stage !== 'CONTRACT_EXTENSION');
+  const routeKind = directed ? 'both' : player && preview.stage !== 'CONTRACT_EXTENSION' && from && !to ? 'origin' : player && preview.stage !== 'CONTRACT_EXTENSION' && to && !from ? 'destination' : null;
   if (!player && !players.length && !teams.length && !from && !to) return null;
-  return { player, players, teams, from, to, directed,
+  return { player, players, teams, from, to, directed, routeKind,
     stageLabel: player && Object.hasOwn(STAGES, preview.stage) ? STAGES[preview.stage] : '이적 관련' };
 }
