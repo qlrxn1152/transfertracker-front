@@ -5,6 +5,7 @@ import {
   getFollowedJournalists,
   getPostSources,
   getPosts,
+  getTransferPosts,
   getPostsBySource,
   getPostsByTeam,
   unfollowJournalist
@@ -173,7 +174,7 @@ export default function PostsPage({ sample, teams, selectedTeamId, onSelectedTea
 
   useEffect(() => {
     setPage(0);
-  }, [sample, selectedTeamId, sourceFilter]);
+  }, [sample, selectedTeamId, sourceFilter, typeFilter]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -194,11 +195,11 @@ export default function PostsPage({ sample, teams, selectedTeamId, onSelectedTea
             ? allSamplePosts
             : allSamplePosts.filter(post => post.source === sourceFilter);
 
-          response = samplePage(filteredSamplePosts, page);
+          response = samplePage(typeFilter === 'transfer' ? filteredSamplePosts.filter(post => postTransferFlag(post) === true) : filteredSamplePosts, page);
         } else if (teamMode) {
           response = normalizePage(await getPostsByTeam(selectedTeamId, controller.signal, page));
         } else if (sourceFilter === 'all') {
-          response = normalizePage(await getPosts(controller.signal, page));
+          response = normalizePage(await (typeFilter === 'transfer' ? getTransferPosts(controller.signal, page) : getPosts(controller.signal, page)));
         } else {
           response = normalizePage(await getPostsBySource(sourceFilter, controller.signal, page), sourceFilter);
         }
@@ -216,17 +217,17 @@ export default function PostsPage({ sample, teams, selectedTeamId, onSelectedTea
 
     load();
     return () => controller.abort();
-  }, [sample, teamMode, selectedTeamId, sourceFilter, page, teams]);
+  }, [sample, teamMode, selectedTeamId, sourceFilter, typeFilter, page, teams]);
 
   const filtered = useMemo(() => pageData.posts
-    .filter(post => typeFilter === 'all' || postTransferFlag(post) === true)
+    .filter(post => typeFilter === 'all' || (!sample && !teamMode && sourceFilter === 'all') || postTransferFlag(post) === true)
     .filter(post => isWithinDays(post.postCreatedAt, timeFilter))
     .filter(post => text(post.content).includes(text(query)))
     .filter(post => !unreadOnly || !isPostRead(`post:${post.postId ?? post.externalPostId ?? `${post.source}-${post.postCreatedAt}`}`))
     .sort((a, b) =>
       (Date.parse(b.postCreatedAt) || 0) - (Date.parse(a.postCreatedAt) || 0)
       || String(b.externalPostId || b.postId || '').localeCompare(String(a.externalPostId || a.postId || ''))
-    ), [pageData.posts, typeFilter, timeFilter, query, unreadOnly, readRefresh]);
+    ), [pageData.posts, typeFilter, timeFilter, query, unreadOnly, readRefresh, sample, teamMode, sourceFilter]);
 
   const unreadCount = useMemo(() => pageData.posts.filter(post => !isPostRead(
     `post:${post.postId ?? post.externalPostId ?? `${post.source}-${post.postCreatedAt}`}`
