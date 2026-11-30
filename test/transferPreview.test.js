@@ -42,3 +42,19 @@ test('explicit single roles preserve their direction without guessing', () => {
   assert.equal(transferPresentation({ player, relatedTeams: [from] }).routeKind, null);
   assert.equal(transferPresentation({ player, fromTeam: from, stage: 'CONTRACT_EXTENSION' }).routeKind, null);
 });
+
+test('unmapped names render a route without fake ids', () => {
+  const p = transferPresentation({
+    player: { playerId: null, playerName: 'Unknown Player', photoUrl: null },
+    fromTeam: { teamId: null, teamName: 'Unknown Origin' },
+    toTeam: { teamId: null, teamName: 'Unknown Destination' },
+    stage: 'NEGOTIATING'
+  });
+  assert.equal(p.player.playerId, null);
+  assert.equal(p.directed, true);
+  assert.equal(p.stageLabel, '협상 중');
+});
+test('text-only identical clubs never render direction', () => {
+  const team = { teamId: null, teamName: 'Same Club' };
+  assert.equal(transferPresentation({ player, fromTeam: team, toTeam: team }).directed, false);
+});
