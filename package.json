@@ -11,7 +11,8 @@
     "build:ait:web": "vite build --mode ait",
     "build:ait": "npm run build:ait:web && ait build",
     "deploy:ait": "ait deploy",
-    "test:auth": "node --test test/authSession.test.js"
+    "test:auth": "node --test test/authSession.test.js",
+    "test:transfer": "node --test test/transferPreview.test.js"
   },
   "dependencies": {
     "@apps-in-toss/web-framework": "^3.5.0",
