@@ -12,11 +12,11 @@ export function transferPresentation(preview) {
   if (!preview || typeof preview !== 'object') return null;
   const players = Array.isArray(preview.relatedPlayers) ? preview.relatedPlayers.filter(p => p?.playerId && p?.playerName) : [];
   const teams = Array.isArray(preview.relatedTeams) ? preview.relatedTeams.filter(t => t?.teamId && t?.teamName) : [];
-  const player = preview.player?.playerId && preview.player?.playerName ? preview.player : null;
-  const from = preview.fromTeam?.teamId && preview.fromTeam?.teamName ? preview.fromTeam : null;
-  const to = preview.toTeam?.teamId && preview.toTeam?.teamName ? preview.toTeam : null;
+  const player = preview.player?.playerName ? preview.player : null;
+  const from = preview.fromTeam?.teamName ? preview.fromTeam : null;
+  const to = preview.toTeam?.teamName ? preview.toTeam : null;
   // An association alone never implies a transfer direction.
-  const directed = Boolean(player && from && to && String(from.teamId) !== String(to.teamId) && preview.stage !== 'CONTRACT_EXTENSION');
+  const directed = Boolean(player && from && to && !(from.teamId != null && to.teamId != null && String(from.teamId) === String(to.teamId)) && from.teamName.trim().toLowerCase() !== to.teamName.trim().toLowerCase() && preview.stage !== 'CONTRACT_EXTENSION');
   const routeKind = directed ? 'both' : player && preview.stage !== 'CONTRACT_EXTENSION' && from && !to ? 'origin' : player && preview.stage !== 'CONTRACT_EXTENSION' && to && !from ? 'destination' : null;
   if (!player && !players.length && !teams.length && !from && !to) return null;
   return { player, players, teams, from, to, directed, routeKind,
