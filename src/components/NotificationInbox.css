@@ -13,3 +13,10 @@
 .notification-copy{display:grid;gap:6px;min-width:0;overflow-wrap:anywhere;font-size:13px}.notification-copy strong{display:flex;align-items:center;gap:7px;font-size:13px}.notification-copy i{width:8px;height:8px;background:#3478f6;border-radius:50%}.notification-copy time,.notification-status{color:var(--v-text-muted);font-size:11px}
 .notification-more{display:block;margin:18px auto;min-width:130px}
 @media(max-width:760px){.notification-heading h1{font-size:25px}.notification-heading{align-items:flex-start}.notification-bell{width:44px;height:44px}.notification-item{padding:8px}.notification-open{gap:8px}.notification-read{padding:7px;flex:none}.app-header .global-search{min-width:0!important}}
+
+.notification-heading-actions,.notification-item-actions{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;flex:none}
+.notification-item-actions{flex-direction:column}
+.notification-reasons{display:flex;flex-wrap:wrap;gap:5px}
+.notification-reason{border:1px solid rgba(52,120,246,.35);background:rgba(52,120,246,.12);border-radius:7px;padding:4px 7px;font-size:11px;overflow-wrap:anywhere;max-width:100%}
+.notification-delete{color:#f08080!important}
+@media(max-width:480px){.notification-heading-actions{flex-direction:column}.notification-item-actions{align-self:flex-start}.notification-heading-actions button,.notification-item-actions button{min-height:44px}}
