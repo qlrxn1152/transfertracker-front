@@ -1,0 +1,23 @@
+const STAGES = Object.freeze({
+  INTEREST: '관심 단계',
+  NEGOTIATING: '협상 중',
+  BID_SUBMITTED: '공식 제안',
+  AGREEMENT: '합의 보도',
+  HERE_WE_GO: 'HERE WE GO',
+  OFFICIAL: '오피셜',
+  CONTRACT_EXTENSION: '계약 연장'
+});
+
+export function transferPresentation(preview) {
+  if (!preview || typeof preview !== 'object') return null;
+  const players = Array.isArray(preview.relatedPlayers) ? preview.relatedPlayers.filter(p => p?.playerId && p?.playerName) : [];
+  const teams = Array.isArray(preview.relatedTeams) ? preview.relatedTeams.filter(t => t?.teamId && t?.teamName) : [];
+  const player = preview.player?.playerId && preview.player?.playerName ? preview.player : null;
+  const from = preview.fromTeam?.teamId && preview.fromTeam?.teamName ? preview.fromTeam : null;
+  const to = preview.toTeam?.teamId && preview.toTeam?.teamName ? preview.toTeam : null;
+  // An association alone never implies a transfer direction.
+  const directed = Boolean(player && from && to && String(from.teamId) !== String(to.teamId) && preview.stage !== 'CONTRACT_EXTENSION');
+  if (!player && !players.length && !teams.length && !from && !to) return null;
+  return { player, players, teams, from, to, directed,
+    stageLabel: player && Object.hasOwn(STAGES, preview.stage) ? STAGES[preview.stage] : '이적 관련' };
+}
