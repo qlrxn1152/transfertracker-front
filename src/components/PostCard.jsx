@@ -5,7 +5,7 @@ import ContentActions from './ContentActions';
 import JournalistAvatar from './JournalistAvatar';
 import { isPostRead, markPostRead, isBookmarked, toggleBookmark } from '../utils/clientStore';
 import TransferPostSubject from './TransferPostSubject';
-import { transferPresentation } from './transferPreview';
+import { postTransferPresentations } from './transferPreview';
 
 function fallbackSource(post) {
   const name = String(post.source || post.journalist || 'Unknown').replaceAll('_', ' ');
@@ -70,10 +70,8 @@ export default function PostCard({ post, sourceProfile, sample, onRead, onPlayer
   const flag = postTransferFlag(post);
   const photo = imageUrl(post);
   const nonTransfer = ['GENERAL_NEWS', 'MANAGER_CHANGE'].includes(post.newsType);
-  const contexts = !nonTransfer && Array.isArray(post.transferContexts)
-    ? post.transferContexts.map(transferPresentation).filter(Boolean) : [];
-  const presentation = contexts[0] || (!nonTransfer && flag === true ? transferPresentation(post.transferPreview) : null);
-  const presentations = contexts.length ? contexts : presentation ? [presentation] : [];
+  const presentations = postTransferPresentations(post, flag);
+  const presentation = presentations[0];
   const postId = post.postId ?? post.id;
   const { headline, summary } = postCopy(post);
   const actionItem = { key: readKey, type: 'post', title: `${source.name} · ${post.content ?? '기자 소식'}`, summary: post.content ?? '', path: postId ? `/posts/${postId}` : '/posts' };
