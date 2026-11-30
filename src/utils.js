@@ -62,6 +62,8 @@ export function feeBand(item) {
 }
 
 export function postTransferFlag(post) {
+  if (['GENERAL_NEWS', 'MANAGER_CHANGE'].includes(post?.newsType)) return false;
+  if (['PLAYER_TRANSFER', 'PLAYER_LOAN', 'CONTRACT_EXTENSION', 'TRANSFER_INTEREST', 'TRANSFER_UPDATE'].includes(post?.newsType) && post?.transferContexts?.length) return true;
   for (const key of ['relateTransfer', 'isRelateTransfer', 'transferRelated']) {
     if (typeof post?.[key] === 'boolean') return post[key];
   }
