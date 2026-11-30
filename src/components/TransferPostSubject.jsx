@@ -26,7 +26,7 @@ function PlayerName({ player, onPlayerOpen }) {
 }
 
 export default function TransferPostSubject({ presentation, onPlayerOpen, bookmarked, onBookmark }) {
-  const { player, players, teams, from, to, directed } = presentation;
+  const { player, players, teams, from, to, routeKind } = presentation;
   return <div className="transfer-subject">
     {player && <EntityImage key={player.photoUrl} url={photoUrl(player.photoUrl)} name={player.playerName} className="transfer-subject-portrait" />}
     <div className="transfer-subject-main">
@@ -34,10 +34,10 @@ export default function TransferPostSubject({ presentation, onPlayerOpen, bookma
       {!player && players.length > 0 && <div className="transfer-subject-players">
         {players.map(p => <PlayerName key={p.playerId} player={p} onPlayerOpen={onPlayerOpen} />)}
       </div>}
-      {directed ? <div className="transfer-subject-route" aria-label="보도된 이적 방향">
-        <TeamBadge team={from} />
+      {routeKind ? <div className="transfer-subject-route" aria-label="보도된 이적 방향">
+        {from ? <TeamBadge team={from} /> : <small>출발 팀 미확인</small>}
         <span className="transfer-subject-arrow" aria-hidden="true">→</span>
-        <TeamBadge team={to} />
+        {to ? <TeamBadge team={to} /> : <small>목적지 미확인</small>}
       </div> : teams.length > 0 && <div className="transfer-subject-related">
         <small>관련 팀</small>
         <div>{teams.map(t => <TeamBadge key={t.teamId} team={t} />)}</div>
