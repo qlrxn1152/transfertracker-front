@@ -199,6 +199,8 @@ export const getPostSources = signal => getJson('/api/posts/sources', signal);
 export const getPosts = (signal, page = 0) =>
   getJson(`/api/posts?page=${page}`, signal).then(normalizePostsResponse);
 
+export const getTransferPosts = (signal, page = 0) =>
+  getJson(`/api/posts/transfers?page=${page}`, signal).then(normalizePostsResponse);
 export const getPostsBySource = (source, signal, page = 0) =>
   getJson(`/api/posts/journalists/${encodeURIComponent(source)}?page=${page}`, signal)
     .then(response => normalizePostsResponse(response, source));
