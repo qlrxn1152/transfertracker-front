@@ -316,3 +316,6 @@ export const getNotifications = (token, { cursor = null, unread = false } = {}, 
 };
 export const markNotificationRead = (token, id) => request('/api/members/me/notifications/' + encodeURIComponent(id) + '/read', { token, method: 'PATCH' });
 export const markAllNotificationsRead = token => request('/api/members/me/notifications/read-all', { token, method: 'PATCH' });
+
+export const deleteNotification = (token, id) => request('/api/members/me/notifications/' + encodeURIComponent(id), { token, method: 'DELETE' });
+export const deleteAllNotifications = token => request('/api/members/me/notifications', { token, method: 'DELETE' });

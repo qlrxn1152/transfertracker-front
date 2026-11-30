@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { getNotifications, markNotificationRead, markAllNotificationsRead } from '../api/client';
+import { getNotifications, markNotificationRead, markAllNotificationsRead, deleteNotification, deleteAllNotifications } from '../api/client';
 import '../components/NotificationInbox.css';
 
 const labels = { JOURNALIST: '기자 소식', TEAM: '관심 팀', PLAYER: '관심 선수' };
@@ -86,9 +86,34 @@ function Inbox({ session }) {
     finally { mutationRef.current = false; if (mounted.current) setBusy(false); }
   }
 
+  async function remove(item) {
+    if (mutationRef.current || loading) return;
+    if (!item && !window.confirm('모든 알림을 삭제하시겠습니까? 삭제한 알림은 복원할 수 없습니다.')) return;
+    mutationRef.current = true;
+    setBusy(true);
+    setError('');
+    try {
+      if (item) await deleteNotification(tokenRef.current, item.id);
+      else await deleteAllNotifications(tokenRef.current);
+      if (!mounted.current) return;
+      changed();
+      if (item) {
+        setRows(old => old.filter(x => x.id !== item.id));
+      } else {
+        setRows([]);
+        setCursor(null);
+      }
+      setRevision(x => x + 1);
+    } catch (e) { if (mounted.current) setError(e.message || '알림 삭제에 실패했습니다.'); }
+    finally { mutationRef.current = false; if (mounted.current) setBusy(false); }
+  }
+
   return <section className="view notification-page">
     <div className="notification-heading"><div><p className="eyebrow">MY VEYRO</p><h1>알림함</h1><p>관심 팀·선수·기자의 새로운 소식</p></div>
-      <button type="button" disabled={busy || loading} onClick={readAll}>모두 읽음</button></div>
+      <div className="notification-heading-actions">
+      <button type="button" disabled={busy || loading} onClick={readAll}>모두 읽음</button>
+      <button type="button" className="notification-delete" disabled={busy || loading} onClick={() => remove(null)}>전체 삭제</button>
+      </div></div>
     <div className="notification-filters" aria-label="알림 필터">
       <button type="button" aria-pressed={!unread} disabled={busy} onClick={() => setUnread(false)}>전체</button>
       <button type="button" aria-pressed={unread} disabled={busy} onClick={() => setUnread(true)}>읽지 않음</button>
@@ -99,10 +124,17 @@ function Inbox({ session }) {
       {rows.map(item => <article key={item.id} className={'notification-item' + (!item.readAt ? ' unread' : '')}>
         <button type="button" className="notification-open" disabled={busy} onClick={() => mark(item, true)}>
           <span className="notification-type-icon" aria-hidden="true">{icons[item.notificationType] || '•'}</span>
-          <span className="notification-copy"><strong>{labels[item.notificationType] || '새 소식'}{!item.readAt && <i aria-label="읽지 않음"/>}</strong>
-          <span>{item.message}</span><time dateTime={item.createdAt}>{formatDate(item.createdAt)}</time></span>
+          <span className="notification-copy"><strong>{item.reasons?.length > 1 ? '새로운 소식' : (labels[item.notificationType] || '새 소식')}{!item.readAt && <i aria-label="읽지 않음"/>}</strong>
+          <span>{item.message}</span>
+          {Array.isArray(item.reasons) && item.reasons.length > 0 && <span className="notification-reasons">
+            {item.reasons.map(reason => <span className="notification-reason" key={reason.type + ':' + reason.sourceId}>{labels[reason.type] || '소식'} · {reason.label}</span>)}
+          </span>}
+          <time dateTime={item.createdAt}>{formatDate(item.createdAt)}</time></span>
         </button>
-        {!item.readAt && <button type="button" className="notification-read" disabled={busy} onClick={() => mark(item, false)}>읽음</button>}
+        <div className="notification-item-actions">
+        {!item.readAt && <button type="button" className="notification-read" disabled={busy || loading} onClick={() => mark(item, false)}>읽음</button>}
+        <button type="button" className="notification-delete notification-read" aria-label="이 알림 삭제" disabled={busy || loading} onClick={() => remove(item)}>삭제</button>
+        </div>
       </article>)}
     </div>
     {loading && <p role="status" className="notification-status">알림을 불러오는 중...</p>}
