@@ -26,3 +26,10 @@
   .transfer-subject-logo{flex-basis:25px;width:25px;height:25px}
   .transfer-subject-bookmark{flex-basis:30px;width:30px;height:34px}
 }
+
+/* Keep the transfer card readable and compact independently of journal feed defaults. */
+.journal-page .post-card.transfer-news-card .post-copy .post-content{color:#c9c9ce!important;line-height:1.55}
+.journal-page .post-card.transfer-news-card .post-card-foot{display:flex!important;align-items:center;flex-wrap:wrap;gap:12px;padding-top:14px}
+.journal-page .post-card.transfer-news-card .post-card-foot .post-source{display:inline-flex!important;align-items:center;gap:8px;flex:1 1 auto;width:auto;min-width:0;max-width:none;background:transparent!important;border:0!important;padding:0!important;box-shadow:none!important;color:#c9c9ce}
+.journal-page .post-card.transfer-news-card .post-card-foot>a{flex:0 0 auto;width:auto;white-space:nowrap;color:#d8d8dd;text-decoration:none}
+.journal-page .post-card.transfer-news-card .transfer-subject-route small{color:#b9b9bf;font-size:13px}
