@@ -1,8 +1,8 @@
-.post-card.transfer-news-card .transfer-subject{display:flex;align-items:center;gap:16px;padding:4px 0 8px;min-width:0}
-.post-card.transfer-news-card .transfer-subject-portrait{display:grid;place-items:center;flex:0 0 84px;width:84px;height:110px;border-radius:18px;overflow:hidden;background:#25262b;border:1px solid #3a3b41;color:#d1d1d6;font-size:28px;font-weight:700}
+:is(.post-card.transfer-news-card,.post-detail-page) .transfer-subject{display:flex;align-items:center;gap:16px;padding:4px 0 8px;min-width:0}
+:is(.post-card.transfer-news-card,.post-detail-page) .transfer-subject-portrait{display:grid;place-items:center;flex:0 0 84px;width:84px;height:110px;border-radius:18px;overflow:hidden;background:#25262b;border:1px solid #3a3b41;color:#d1d1d6;font-size:28px;font-weight:700}
 .transfer-subject-portrait img{width:100%;height:100%;object-fit:cover;object-position:center}
 .transfer-subject-main{flex:1;min-width:0;display:grid;gap:10px}
-.post-card .transfer-subject-name{font:inherit;font-size:18px;font-weight:700;color:inherit;text-decoration:none;text-align:left;background:none;border:0;padding:0;white-space:normal;overflow-wrap:anywhere;cursor:pointer}
+:is(.post-card,.post-detail-page) .transfer-subject-name{font:inherit;font-size:18px;font-weight:700;color:inherit;text-decoration:none;text-align:left;background:none;border:0;padding:0;white-space:normal;overflow-wrap:anywhere;cursor:pointer}
 .transfer-subject-route,.transfer-subject-related>div,.transfer-subject-players{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
 .transfer-subject-team{display:inline-flex;align-items:center;gap:6px;min-width:0;color:inherit;text-decoration:none;font-size:14px;overflow-wrap:anywhere}
 .transfer-subject-team:hover,.transfer-subject-name:hover{text-decoration:underline}
@@ -19,9 +19,9 @@
 .journal-page .post-card.transfer-news-card .post-card-foot{border-top:1px solid #3c3c3c!important}
 @media(max-width:600px){
   .journal-feed .post-card.transfer-news-card{padding:16px!important}
-  .post-card.transfer-news-card .transfer-subject{gap:10px}
-  .post-card.transfer-news-card .transfer-subject-portrait{flex-basis:72px;width:72px;height:96px;border-radius:14px}
-  .post-card .transfer-subject-name{font-size:17px}
+  :is(.post-card.transfer-news-card,.post-detail-page) .transfer-subject{gap:10px}
+  :is(.post-card.transfer-news-card,.post-detail-page) .transfer-subject-portrait{flex-basis:72px;width:72px;height:96px;border-radius:14px}
+  :is(.post-card,.post-detail-page) .transfer-subject-name{font-size:17px}
   .transfer-subject-team{font-size:13px}
   .transfer-subject-logo{flex-basis:25px;width:25px;height:25px}
   .transfer-subject-bookmark{flex-basis:30px;width:30px;height:34px}
@@ -32,4 +32,8 @@
 .journal-page .post-card.transfer-news-card .post-card-foot{display:flex!important;align-items:center;flex-wrap:wrap;gap:12px;padding-top:14px}
 .journal-page .post-card.transfer-news-card .post-card-foot .post-source{display:inline-flex!important;align-items:center;gap:8px;flex:1 1 auto;width:auto;min-width:0;max-width:none;background:transparent!important;border:0!important;padding:0!important;box-shadow:none!important;color:#c9c9ce}
 .journal-page .post-card.transfer-news-card .post-card-foot>a{flex:0 0 auto;width:auto;white-space:nowrap;color:#d8d8dd;text-decoration:none}
-.journal-page .post-card.transfer-news-card .transfer-subject-route small{color:#b9b9bf;font-size:13px}
+.journal-page :is(.post-card.transfer-news-card,.post-detail-page) .transfer-subject-route small{color:#b9b9bf;font-size:13px}
+
+.post-detail-transfer-contexts{display:grid;gap:0;margin:16px 0 24px;padding:16px;border:1px solid #3c3c3c;border-radius:16px}
+.post-detail-transfer-context+.post-detail-transfer-context{border-top:1px solid #3c3c3c;margin-top:12px;padding-top:12px}
+.post-detail-transfer-stage{display:block;font-size:12px;font-weight:600;margin-bottom:8px;color:inherit}
