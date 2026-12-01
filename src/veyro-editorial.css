@@ -366,3 +366,58 @@ html[data-veyro-text="large"] .team-detail-view .team-news-feed .post-content{fo
   .player-detail-dialog .player-detail-close{width:44px;height:44px;top:6px;right:8px;}
   .player-detail-dialog .player-season-stat-list article>div{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;}
 }
+
+
+/* Match detail and personal dashboard: shared editorial surfaces. */
+.fixture-page .fixture-list-panel,.fixture-page .fixture-detail-panel{background:var(--v-surface)!important;min-width:0;border-radius:14px!important;}
+.fixture-page .fixture-detail-panel{padding:16px!important;}
+.fixture-detail-head>button,.fixture-detail-back{min-width:44px;min-height:44px;border:1px solid var(--v-line-soft);border-radius:9px;background:var(--v-bg-soft);color:var(--v-text);cursor:pointer;}
+.fixture-detail-back{padding:8px 12px;font-size:13px;}
+.fixture-detail-panel .fixture-detail-score{margin:12px 0;padding:16px 8px!important;background:var(--v-bg-soft);border:1px solid var(--v-line-soft);border-radius:12px;}
+.fixture-detail-panel .fixture-detail-side{min-width:0;}
+.fixture-detail-panel .fixture-team.large strong{white-space:normal;overflow-wrap:anywhere;text-align:center;font-size:14px!important;}
+.fixture-detail-panel .fixture-detail-result strong{font-variant-numeric:tabular-nums;}
+.fixture-detail-panel .fixture-detail-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:3px;padding:4px;background:var(--v-bg-soft);border-radius:10px;overflow:visible;}
+.fixture-detail-panel .fixture-detail-tabs button{min-width:0;min-height:44px;padding:5px 2px;font-size:11px!important;white-space:normal;overflow-wrap:anywhere;}
+.fixture-detail-panel .fixture-detail-tabs button.active{background:#223650!important;color:#b7d0ff!important;border-radius:7px;}
+.fixture-detail-panel .fixture-player-stat strong,.fixture-detail-panel .fixture-lineup-player strong{white-space:normal;overflow-wrap:anywhere;font-size:12px;}
+.fixture-detail-panel .fixture-player-stat small,.fixture-detail-panel .fixture-lineup-player small{font-size:11px;}
+.fixture-detail-panel .fixture-player-stat-numbers{font-size:11px;flex-wrap:wrap;white-space:normal;}
+.fixture-detail-panel .fixture-player-stat-numbers b{font-variant-numeric:tabular-nums;}
+.fixture-detail-panel .fixture-stat-row{min-height:44px;}
+.fixture-detail-panel .fixture-stat-row strong{font-size:13px;}
+.fixture-detail-panel .fixture-stat-row span{font-size:11px;}
+.fixture-detail-panel .fixture-statistics-head strong{white-space:normal;overflow-wrap:anywhere;}
+.fixture-detail-panel .fixture-event-copy{min-width:0;overflow-wrap:anywhere;}
+.fixture-detail-panel .fixture-detail-links{flex-wrap:wrap;}
+.fixture-detail-panel .fixture-detail-links a{min-height:44px;white-space:normal;overflow-wrap:anywhere;}
+.account-page{min-width:0;padding-top:24px;}
+.account-dashboard .account-hero{padding:20px!important;background:var(--v-surface)!important;border:1px solid var(--v-line-soft)!important;border-radius:14px;}
+.account-dashboard .account-hero h1{font-size:clamp(23px,3vw,32px);overflow-wrap:anywhere;line-height:1.3;}
+.account-overview-counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0 12px;}
+.account-overview-counts a{display:grid;gap:5px;justify-items:center;padding:12px 6px;border:1px solid var(--v-line-soft);border-radius:10px;background:var(--v-bg-soft);color:var(--v-text);text-decoration:none;}
+.account-overview-counts a:hover{border-color:var(--news-accent);}
+.account-overview-counts strong{font-size:24px;color:#b7d0ff;font-variant-numeric:tabular-nums;}
+.account-overview-counts span{font-size:12px;color:var(--v-text-muted);}
+.account-view-settings{min-height:42px;padding:8px 14px;border:1px solid var(--v-line-strong);border-radius:9px;background:var(--v-surface-raised);color:var(--v-text);cursor:pointer;}
+.account-dashboard .account-card,.account-page .post-push-settings{padding:18px!important;margin-top:14px!important;border:1px solid var(--v-line-soft)!important;border-radius:14px!important;background:var(--v-surface)!important;}
+.account-page .account-card-head{align-items:flex-start;flex-wrap:wrap;gap:10px;}
+.account-page .account-card-head h2{font-size:19px;color:var(--v-text)!important;}
+.account-page .account-card-head p{font-size:13px;color:var(--v-text-muted)!important;}
+.account-page :is(.account-team,.account-player,.account-journalist){min-width:0;background:var(--v-bg-soft)!important;border-color:var(--v-line-soft)!important;border-radius:10px!important;}
+.account-page :is(.account-team,.account-player,.account-journalist) strong{white-space:normal;overflow-wrap:anywhere;font-size:14px;}
+.account-page :is(.account-team>button,.account-player-remove,.account-journalist>button){min-height:44px;min-width:44px;color:#ef9a9a!important;}
+.account-page .account-post-list a{padding:13px 0;border-color:var(--v-line-soft)!important;}
+.account-page .account-post-list strong{white-space:normal;overflow-wrap:anywhere;font-size:14px;line-height:1.65;font-weight:600;}
+.account-page .account-post-related{flex-wrap:wrap;min-width:0;}
+.account-page .account-primary{min-height:44px;border-radius:9px!important;background:#223650!important;color:#b7d0ff!important;}
+.account-page .account-form input,.account-page .account-add-row select{background:var(--v-bg-soft)!important;border-color:var(--v-line-strong)!important;color:var(--v-text)!important;}
+.account-page .account-kakao-button{min-height:46px;}
+.account-page .account-card[id]{scroll-margin-top:90px;}
+.client-preferences-dialog{box-sizing:border-box;width:min(460px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:20px!important;border-radius:14px!important;background:var(--v-surface)!important;color:var(--v-text)!important;}
+.client-preferences-dialog fieldset{min-width:0;border-color:var(--v-line-soft)!important;border-radius:10px;padding:12px;}
+.client-preferences-dialog fieldset label,.client-preferences-toggle{min-height:44px;display:flex;align-items:center;gap:10px;}
+.client-preferences-dialog input{accent-color:#79a6ff;}
+.client-preferences-head button{min-width:44px;min-height:44px;}
+@media(max-width:900px){.fixture-page-detail-open>.fixture-status-filter{display:none!important;}}
+@media(max-width:600px){.fixture-page .fixture-detail-panel{padding:12px!important;}.fixture-detail-panel .fixture-detail-tabs button{font-size:10px!important;}.fixture-detail-panel .fixture-team.large strong{font-size:12px!important;}.account-page{padding:16px 0 64px!important;}.account-dashboard .account-hero,.account-dashboard .account-card,.account-page .post-push-settings{padding:14px!important;}.account-page :is(.account-team-grid,.account-player-grid,.account-journalist-grid){grid-template-columns:minmax(0,1fr);}.account-page .account-form input,.account-page .account-add-row select{font-size:16px!important;}.account-overview-counts strong{font-size:21px;}}
