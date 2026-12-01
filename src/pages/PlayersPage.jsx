@@ -210,7 +210,7 @@ export default function PlayersPage({ sample, teams, refreshKey, onPlayerOpen })
                 </div>
 
                 <div className="players-card-copy">
-                  <small>PLAYER #{item.playerId}</small>
+                  <small>선수</small>
                   <h3>{item.playerName}</h3>
 
                   <div className="players-team">
@@ -222,7 +222,7 @@ export default function PlayersPage({ sample, teams, refreshKey, onPlayerOpen })
                   </div>
                 </div>
 
-                <span className="players-open">상세 →</span>
+                <span className="players-open" aria-hidden="true">›</span>
               </button>
             );
           })}
