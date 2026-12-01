@@ -7,6 +7,20 @@ import { isPostRead, markPostRead, isBookmarked, toggleBookmark } from '../utils
 import TransferPostSubject from './TransferPostSubject';
 import { postTransferPresentations } from './transferPreview';
 
+const STAGE_TONES = Object.freeze({
+  '관심 단계': 'interest',
+  '협상 중': 'negotiating',
+  '공식 제안': 'bid',
+  '합의 보도': 'agreement',
+  'HERE WE GO': 'agreement',
+  '오피셜': 'official',
+  '계약 연장': 'contract'
+});
+
+function stageTone(label, fallback = 'transfer') {
+  return Object.hasOwn(STAGE_TONES, label) ? STAGE_TONES[label] : fallback;
+}
+
 function fallbackSource(post) {
   const name = String(post.source || post.journalist || 'Unknown').replaceAll('_', ' ');
   const initials = name.split(/\s+/).filter(Boolean).map(word => word[0]).join('').slice(0, 2).toUpperCase();
@@ -74,7 +88,7 @@ export default function PostCard({ post, sourceProfile, sample, onRead, onPlayer
   const presentation = presentations[0];
   const stages = new Set(presentations.map(item => item.stageLabel));
   const stageLabel = stages.size === 1 ? presentation?.stageLabel : stages.size > 1 ? '이적 관련' : null;
-  const tone = nonTransfer ? 'general' : stageLabel === '오피셜' ? 'official' : stageLabel === '계약 연장' ? 'contract' : (presentation || flag === true) ? 'transfer' : 'general';
+  const tone = nonTransfer ? 'general' : stageTone(stageLabel, (presentation || flag === true) ? 'transfer' : 'general');
   const postId = post.postId ?? post.id;
   const { headline, summary } = postCopy(post);
   const actionItem = { key: readKey, type: 'post', title: `${source.name} · ${post.content ?? '기자 소식'}`, summary: post.content ?? '', path: postId ? `/posts/${postId}` : '/posts' };
@@ -130,7 +144,7 @@ export default function PostCard({ post, sourceProfile, sample, onRead, onPlayer
 
       {presentation && <div className={`post-subjects ${presentations.length > 1 ? 'is-multiple' : ''}`}>
         {presentations.map((item, index) => <div className="post-subject-item" key={index}>
-          {stages.size > 1 && <small className="post-subject-stage">{item.stageLabel}</small>}
+          {stages.size > 1 && <small className={`post-subject-stage news-tone-${stageTone(item.stageLabel)}`}>{item.stageLabel}</small>}
           <TransferPostSubject presentation={item} onPlayerOpen={onPlayerOpen} bookmarked={bookmarked} onBookmark={null} />
         </div>)}
       </div>}
