@@ -266,9 +266,9 @@ export default function TransfersPage({ sample, teams, refreshKey, onPlayerOpen 
       <div className="transfer-market-head">
         <div>
           <p className="eyebrow">TRANSFER MARKET</p>
-          <h2>공식 이적 기록</h2>
+          <h1>공식 이적 기록</h1>
           <p>
-            구단과 선수의 이동이 확인된 기록입니다.
+            공식 이적 기록을 선수와 구단별로 살펴보세요.
             <span> 페이지 최근 기록 {latest}</span>
           </p>
         </div>
