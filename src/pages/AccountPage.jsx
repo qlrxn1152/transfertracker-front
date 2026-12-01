@@ -17,9 +17,15 @@ import FcmTestPanel from '../components/FcmTestPanel';
 import PostPushSettings from '../components/PostPushSettings';
 import { trackAnalyticsEvent } from '../firebase/analytics';
 import { POST_SOURCES } from '../constants';
-import { logoUrl, photoUrl, teamDisplayName } from '../utils';
+import { logoUrl, photoUrl, teamDisplayName, leagueName, teamLeague } from '../utils';
 import { isPostRead, markPostRead } from '../utils/clientStore';
 import './AccountPage.css';
+
+function AccountMedia({url,name}) {
+  const [failed,setFailed] = useState(false);
+  useEffect(()=>setFailed(false),[url]);
+  return <span className="account-media" aria-hidden="true">{url&&!failed?<img src={url} alt="" referrerPolicy="no-referrer" onError={()=>setFailed(true)}/>:String(name||'?').slice(0,1)}</span>;
+}
 
 export default function AccountPage({ mode, teams, session, onSessionChange, playerFollowRefresh = 0, onPlayerOpen }) {
   const navigate = useNavigate();
@@ -32,6 +38,7 @@ export default function AccountPage({ mode, teams, session, onSessionChange, pla
   const [favoritePlayers, setFavoritePlayers] = useState([]);
   const [posts, setPosts] = useState([]);
   const [selectedTeamId, setSelectedTeamId] = useState('');
+  const [teamQuery,setTeamQuery] = useState('');
   const [journalists, setJournalists] = useState([]);
   const [journalistPosts, setJournalistPosts] = useState([]);
   const [journalistLoading, setJournalistLoading] = useState(false);
@@ -119,6 +126,8 @@ export default function AccountPage({ mode, teams, session, onSessionChange, pla
     .filter(team => !favorites.some(favorite => String(favorite.teamId) === String(team.teamId)))
     .sort((a, b) => teamDisplayName(a).localeCompare(teamDisplayName(b), 'ko')),
   [favorites, teams]);
+  const matchingTeams = availableTeams.filter(team => [team.teamName,team.teamNameKo,teamDisplayName(team)].some(name=>String(name||'').toLocaleLowerCase().includes(teamQuery.trim().toLocaleLowerCase())));
+  const selectedTeam = availableTeams.find(team=>String(team.teamId)===selectedTeamId);
 
   useEffect(() => {
     const refreshReadState = () => setReadRevision(value => value + 1);
@@ -185,6 +194,7 @@ export default function AccountPage({ mode, teams, session, onSessionChange, pla
       setFavorites(Array.isArray(data.teamDetails) ? data.teamDetails : []);
       setPosts(Array.isArray(data.postDetails) ? data.postDetails : []);
       setSelectedTeamId('');
+      setTeamQuery('');
     } catch (error) {
       setStatus(error.message || '관심팀을 추가하지 못했습니다.');
     } finally {
@@ -280,10 +290,16 @@ export default function AccountPage({ mode, teams, session, onSessionChange, pla
             <div><h2>관심 팀 추가</h2><p>팀을 선택하면 내 소식 목록에 반영됩니다.</p></div>
           </div>
           <div className="account-add-row">
-            <select aria-label="추가할 관심 팀" value={selectedTeamId} onChange={event => setSelectedTeamId(event.target.value)}>
-              <option value="">팀 선택</option>
-              {availableTeams.map(team => <option key={team.teamId} value={team.teamId}>{teamDisplayName(team)}</option>)}
-            </select>
+            <div className="account-team-picker">
+              <label htmlFor="account-team-query">팀 이름 검색</label>
+              <input id="account-team-query" type="search" placeholder="한글 또는 영문 구단명" value={teamQuery} onChange={e=>{setTeamQuery(e.target.value);setSelectedTeamId('');}} />
+              {selectedTeam ? <div className="account-picked-team"><AccountMedia url={logoUrl(selectedTeam.logoUrl)} name={teamDisplayName(selectedTeam)}/><strong>{teamDisplayName(selectedTeam)}</strong><button type="button" onClick={()=>setSelectedTeamId('')}>변경</button></div> :
+              <div className="account-picker-results" aria-label="추가 가능한 팀">
+                {matchingTeams.slice(0,12).map(team=><button key={team.teamId} type="button" onClick={()=>setSelectedTeamId(String(team.teamId))}><AccountMedia url={logoUrl(team.logoUrl)} name={teamDisplayName(team)}/><span><strong>{teamDisplayName(team)}</strong><small>{leagueName(teamLeague(team))}</small></span></button>)}
+                {!matchingTeams.length&&<p>검색 결과가 없습니다.</p>}
+                {matchingTeams.length>12&&<p>검색어를 입력하면 더 정확하게 찾을 수 있습니다.</p>}
+              </div>}
+            </div>
             <button type="button" className="account-primary" disabled={!selectedTeamId || loading} onClick={addTeam}>추가</button>
           </div>
         </section>
@@ -294,7 +310,7 @@ export default function AccountPage({ mode, teams, session, onSessionChange, pla
             {favorites.map(team => (
               <article key={team.teamId} className="account-team">
                 <Link to={`/teams/${team.teamId}`}>
-                  <span>{team.teamName?.slice(0, 1)}{logoUrl(team.logoUrl) && <img src={team.logoUrl} alt="" referrerPolicy="no-referrer" />}</span>
+                  <AccountMedia url={logoUrl(team.logoUrl)} name={teamDisplayName(team)} />
                   <strong>{teamDisplayName(team)}</strong>
                 </Link>
                 <button type="button" disabled={loading} onClick={() => removeTeam(team.teamId)} aria-label={`${team.teamName} 관심팀 해제`}>해제</button>
@@ -318,10 +334,7 @@ export default function AccountPage({ mode, teams, session, onSessionChange, pla
                   onClick={() => onPlayerOpen?.(Number(player.playerId))}
                   aria-label={`${player.playerDisplayName} 선수 상세 보기`}
                 >
-                  <span>
-                    {(player.playerDisplayName || '?').slice(0, 1)}
-                    {photoUrl(player.playerPhotoUrl) && <img src={player.playerPhotoUrl} alt="" referrerPolicy="no-referrer" />}
-                  </span>
+                  <AccountMedia url={photoUrl(player.playerPhotoUrl)} name={player.playerDisplayName} />
                   <strong>{player.playerDisplayName}</strong>
                 </button>
                 <button className="account-player-remove" type="button" disabled={loading} onClick={() => removeFavoritePlayer(player.playerId)} aria-label={`${player.playerDisplayName} 관심 선수 해제`}>해제</button>
@@ -360,10 +373,7 @@ export default function AccountPage({ mode, teams, session, onSessionChange, pla
                 >
                   <strong>{post.postContent}</strong>
                   <span className="account-post-related">
-                    <span className="account-post-team-logo" aria-hidden="true">
-                      {relatedTeamName.slice(0, 1)}
-                      {logoUrl(relatedTeam?.logoUrl) && <img src={relatedTeam.logoUrl} alt="" referrerPolicy="no-referrer" />}
-                    </span>
+                    <AccountMedia url={logoUrl(relatedTeam?.logoUrl)} name={relatedTeamName} />
                     <span>{relatedTeamName}</span>
                     {post.sourcer && <small>{String(post.sourcer).replaceAll('_', ' ')}</small>}
                   </span>
