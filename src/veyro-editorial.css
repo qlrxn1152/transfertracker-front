@@ -508,3 +508,27 @@ html[data-veyro-text="large"] .team-detail-view .team-news-feed .post-content{fo
 .player-detail-dialog .player-detail-photo{border-radius:14px!important;}
 /* Keep photo contrast readable, with no destructive blend modes or background removal. */
 @media(max-width:760px){.team-card .club-logo{width:44px!important;height:44px!important;}.player-detail-dialog .player-detail-photo{border-radius:10px!important;}}
+
+
+/* Account picker and exclusive media layout. */
+.account-dashboard .account-media{position:relative!important;display:grid!important;place-items:center!important;width:38px!important;height:38px!important;flex:0 0 38px!important;overflow:hidden!important;border-radius:9px!important;background:var(--media-plate)!important;border:1px solid var(--media-edge)!important;box-sizing:border-box!important;}
+.account-dashboard .account-media img{position:absolute!important;inset:0!important;margin:auto!important;width:76%!important;height:76%!important;object-fit:contain!important;transform:none!important;background:transparent!important;}
+.account-dashboard .account-player-open .account-media img{width:100%!important;height:100%!important;object-fit:cover!important;}
+.account-dashboard .account-team-grid,.account-dashboard .account-player-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))!important;gap:10px;}
+.account-dashboard .account-team,.account-dashboard .account-player{display:flex!important;align-items:center;gap:8px;padding:10px!important;min-width:0;}
+.account-dashboard .account-team>a,.account-dashboard .account-player-open{display:flex!important;align-items:center;gap:9px;flex:1;min-width:0;text-align:left;}
+.account-dashboard .account-team strong,.account-dashboard .account-player strong{word-break:keep-all;overflow-wrap:anywhere;line-height:1.4;}
+.account-dashboard .account-team>button,.account-dashboard .account-player-remove{flex:none;white-space:nowrap;font-size:12px!important;}
+.account-dashboard .account-add-row{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:start;gap:10px;}
+.account-dashboard .account-add-row>.account-primary{min-width:72px;white-space:nowrap;word-break:keep-all;margin-top:24px;}
+.account-team-picker{display:grid;gap:6px;min-width:0;}
+.account-team-picker>label{font-size:12px;color:var(--v-text-muted);}
+.account-team-picker>input{box-sizing:border-box;width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--media-edge);border-radius:9px;background:var(--v-bg-soft);color:var(--v-text);font-size:16px;}
+.account-picker-results{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:6px;max-height:260px;overflow:auto;padding:4px;}
+.account-picker-results>button,.account-picked-team{display:flex;align-items:center;gap:8px;padding:8px;border:1px solid var(--v-line-soft);border-radius:9px;background:var(--v-bg-soft);color:var(--v-text);text-align:left;min-width:0;}
+.account-picker-results>button>span:last-child{display:grid;gap:3px;min-width:0;}
+.account-picker-results small,.account-picker-results p{font-size:12px;color:var(--v-text-muted);}
+.account-picked-team>button{margin-left:auto;white-space:nowrap;color:#b7d0ff;background:transparent;border:0;min-height:44px;}
+.account-dashboard :is(input,button,a):focus-visible{outline:2px solid var(--news-accent)!important;outline-offset:2px;}
+.account-dashboard .account-grade{background:#223650!important;color:#b7d0ff!important;}
+@media(max-width:600px){.account-dashboard .account-team-grid,.account-dashboard .account-player-grid{grid-template-columns:minmax(0,1fr)!important;}.account-picker-results{grid-template-columns:minmax(0,1fr);}}
