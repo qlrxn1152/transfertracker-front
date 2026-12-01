@@ -84,3 +84,41 @@ html[data-veyro-text="large"] .journal-feed .post-content {font-size:17px!import
 @media(prefers-reduced-motion:reduce) {
   .app-shell *, .app-shell *::before,.app-shell *::after {scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important;}
 }
+
+/* Shared controls and secondary screens. Preserve existing grid breakpoints. */
+.transfer-market-head h1 {margin:0;color:var(--v-text);font-size:clamp(25px,3vw,36px);letter-spacing:-.045em;line-height:1.25;}
+:where(.journal-head,.players-head,.transfer-market-head,.section-head,.fixture-page-head) p:not(.eyebrow) {font-size:14px!important;line-height:1.6;}
+:where(.journal-source-tabs,.journal-time-filter,.compact-filters,.fixture-date-strip,.fixture-league-filter,.fixture-status-filter) button {min-height:38px;}
+:where(.journal-source-tabs,.journal-time-filter,.compact-filters,.fixture-league-filter) button[aria-pressed=true] {border-color:#78aaff!important;}
+.journal-filter-row {gap:10px!important;}
+.journal-search input,.players-search input,.team-search input,.transfer-market-search input,.journal-team-select select,.team-select-filter select {font-size:14px!important;min-height:42px;}
+.transfer-story-player-copy strong,.players-card-copy h3 {font-size:17px!important;line-height:1.4;overflow-wrap:anywhere;}
+.transfer-story-meta time,.transfer-story-player-copy small,.players-card-copy small {color:var(--v-text-muted)!important;font-size:12px!important;}
+.transfer-story-club {min-width:0;}
+.transfer-story-club strong,.transfer-story-club span,.players-team strong {overflow-wrap:anywhere;}
+.players-card,.team-card {min-width:0;}
+.team-card strong {overflow-wrap:anywhere;}
+.team-news-row-copy,.team-transfer-copy,.team-roster-player {min-width:0;overflow-wrap:anywhere;}
+.team-news-feature-copy h3,.post-detail-head h1 {line-height:1.55!important;overflow-wrap:anywhere;}
+.post-detail-head h1 {font-size:clamp(19px,2.5vw,27px)!important;}
+.post-detail-page {max-width:900px;}
+.global-search-panel {max-height:min(65vh,580px);overflow-y:auto;overscroll-behavior:contain;}
+.global-search-panel section button {min-height:48px;}
+.global-search-panel section button strong {font-size:14px!important;}
+.global-search-panel section button small {font-size:12px!important;}
+.pagination button {min-height:44px;}
+.pagination button:disabled {cursor:not-allowed;}
+.account-form input,.account-add-row select {min-height:44px;font-size:16px;}
+.account-card-head p,.notification-copy {line-height:1.65;}
+.notification-item-actions button {min-height:36px;}
+@media(max-width:600px) {
+  :where(.journal-source-tabs,.journal-time-filter,.compact-filters,.fixture-date-strip,.fixture-league-filter,.fixture-status-filter) button {min-height:44px;}
+  .journal-search input,.players-search input,.team-search input,.transfer-market-search input {font-size:16px!important;}
+  .transfer-story-player-copy strong,.players-card-copy h3 {font-size:15px!important;}
+  .transfer-story-club {overflow-wrap:anywhere;}
+  .notification-item-actions button {min-height:44px;}
+  .global-search-panel section button {min-height:48px;}
+}
+html[data-veyro-text="large"] .post-copy h2,
+html[data-veyro-text="large"] .post-detail-head h1 {font-size:22px!important;}
+html[data-veyro-motion="true"] .app-shell *,html[data-veyro-motion="true"] .app-shell *::before,html[data-veyro-motion="true"] .app-shell *::after {scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important;}
