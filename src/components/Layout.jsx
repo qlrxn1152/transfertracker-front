@@ -81,7 +81,7 @@ export default function Layout({ sample, teams, onPlayerOpen, session, onLogout 
         <NavItem end to="/" icon="⌂">홈</NavItem>
         <NavItem to="/posts" icon="↔">소식</NavItem>
         <NavItem to="/transfers" icon="✓">이적</NavItem>
-        <NavItem to="/teams" icon="◇">팀</NavItem>
+        <NavItem to="/fixtures" icon="♜">경기</NavItem>
         <NavItem to="/players" icon="♙">선수</NavItem>
         <button type="button" className={`app-nav-link app-mobile-more ${menuOpen ? 'active' : ''}`}
           aria-haspopup="dialog" aria-expanded={menuOpen} aria-controls="veyro-app-menu"
