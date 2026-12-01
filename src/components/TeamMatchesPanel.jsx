@@ -35,6 +35,19 @@ function TeamMark({ team, directory }) {
   return <span className="team-match-mark">{logo ? <img src={logo} alt="" referrerPolicy="no-referrer" /> : name.slice(0, 1)}</span>;
 }
 
+function NextMatch({ fixture, directory }) {
+  const home = fixture.homeTeam || {};
+  const away = fixture.awayTeam || {};
+  return <Link className="team-next-match" to={`/fixtures/${fixture.fixtureId}`}>
+    <div className="team-next-match-label"><span>다음 경기</span><time>{day(fixture.kickoffAt)}</time></div>
+    <div className="team-next-match-clubs">
+      <span><TeamMark team={home} directory={directory} /><strong>{fixtureTeamMeta(home, directory).name}</strong></span>
+      <span className="team-match-score"><b>{score(fixture)}</b><small>{status(fixture)}</small></span>
+      <span><TeamMark team={away} directory={directory} /><strong>{fixtureTeamMeta(away, directory).name}</strong></span>
+    </div>
+  </Link>;
+}
+
 function MatchLine({ fixture, directory, teamId }) {
   const home = fixture.homeTeam || {};
   const away = fixture.awayTeam || {};
@@ -70,7 +83,9 @@ export default function TeamMatchesPanel({ teamId, teams }) {
   if (!state.upcoming.length && !state.recent.length) return null;
   return <section className="team-matches-panel" id="team-matches">
     <div className="team-detail-section-head"><div><p className="eyebrow">MATCH CENTRE</p><h2>경기 일정 및 결과</h2><p>서버에 저장된 최신 경기 정보입니다.</p></div><Link className="team-detail-more" to="/fixtures">경기 센터 →</Link></div>
-    {state.upcoming.length > 0 && <div className="team-matches-block"><h3>다가오는 경기</h3>{state.upcoming.slice(0, 4).map(fixture => <MatchLine key={fixture.fixtureId} fixture={fixture} directory={teams} teamId={teamId} />)}</div>}
+    <div className="team-matches-grid">
+    {state.upcoming.length > 0 && <div className="team-matches-block"><h3>다가오는 경기</h3><NextMatch fixture={state.upcoming[0]} directory={teams} />{state.upcoming.slice(1, 4).map(fixture => <MatchLine key={fixture.fixtureId} fixture={fixture} directory={teams} teamId={teamId} />)}</div>}
     {state.recent.length > 0 && <div className="team-matches-block"><h3>최근 경기 결과</h3>{state.recent.slice(0, 4).map(fixture => <MatchLine key={fixture.fixtureId} fixture={fixture} directory={teams} teamId={teamId} />)}</div>}
+    </div>
   </section>;
 }
