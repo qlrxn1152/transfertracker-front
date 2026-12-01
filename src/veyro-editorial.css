@@ -477,3 +477,12 @@ html[data-veyro-text="large"] .team-detail-view .team-news-feed .post-content{fo
 .weekly-match time{font-size:14px;font-weight:650;color:var(--v-text);font-variant-numeric:tabular-nums;}
 .weekly-match small{font-size:11px;color:#b7d0ff;}
 @media(max-width:760px){.app-main.container{margin-left:0!important;}.player-api-filters,.transfer-api-filters{grid-template-columns:minmax(0,1fr);}.weekly-match-grid{grid-template-columns:minmax(0,1fr);}.weekly-matches{padding:14px;}.weekly-matches h2{font-size:20px;}.weekly-match.featured{padding:14px;}.weekly-match.featured .weekly-crest{width:54px;height:54px;}.weekly-match.featured .weekly-club strong{font-size:14px;}.app-header .global-search-box input{font-size:16px!important;}.global-search-panel{position:fixed!important;top:64px!important;left:8px!important;right:8px!important;width:auto!important;max-height:65dvh;}}
+
+/* Club directory grouped filters. */
+.team-directory-filters{display:flex!important;flex-wrap:wrap!important;gap:8px!important;overflow:visible!important;}
+.team-directory-filters .team-group-toggle{min-height:44px;}
+.team-directory-filters .team-group-toggle[aria-expanded=true]{border-color:var(--news-accent)!important;color:#b7d0ff!important;}
+.team-group-options{display:flex;flex:1 0 100%;flex-wrap:wrap;gap:8px;min-width:0;}
+.team-group-options:empty{display:none;}
+.team-directory-filters .league-filter{min-width:0;white-space:normal;}
+@media(max-width:600px){.team-group-options .league-filter{flex:1 1 120px;}.team-directory-filters .team-group-toggle{flex:1 1 100px;}}
