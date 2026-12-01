@@ -173,7 +173,7 @@ export default function GlobalSearch({ sample, teams, onPlayerOpen }) {
                 }}><span className="global-search-icon">{item.type === 'team' ? 'T' : 'P'}</span><span><strong>{item.title}</strong><small>{item.type === 'team' ? '팀 상세 보기' : '선수 상세 보기'}</small></span><em>→</em></button>
               )) : <p>아직 검색 기록이 없습니다.</p>}
               <h3>빠른 팀 이동</h3>
-              {quickTeams.map(team => <button type="button" key={team.teamId} onClick={() => selectTeam(team.teamId)}><span className="global-search-icon">{teamDisplayName(team).slice(0, 1)}</span><span><strong>{teamDisplayName(team)}</strong><small>팀 상세 보기</small></span><em>→</em></button>)}
+              {quickTeams.map(team => <button type="button" key={team.teamId} onClick={() => selectTeam(team.teamId)}><span className="global-search-icon">{teamDisplayName(team).slice(0, 1)}{logoUrl(team.logoUrl) && <img src={logoUrl(team.logoUrl)} alt="" onError={e => e.currentTarget.remove()} />}</span><span><strong>{teamDisplayName(team)}</strong><small>팀 상세 보기</small></span><em>→</em></button>)}
             </section>
           )}
           {!!teamResults.length && (
@@ -204,13 +204,13 @@ export default function GlobalSearch({ sample, teams, onPlayerOpen }) {
                 <button type="button" key={player.playerId} onClick={() => selectPlayer(player.playerId)}>
                   <span className="global-search-icon player">
                     {(player.playerName || '?').slice(0, 1)}
-                    {photoUrl(player.photoUrl) && (
-                      <img src={player.photoUrl} alt="" referrerPolicy="no-referrer" />
+                    {photoUrl(player.playerPhotoUrl ?? player.photoUrl) && (
+                      <img src={photoUrl(player.playerPhotoUrl ?? player.photoUrl)} alt="" referrerPolicy="no-referrer" />
                     )}
                   </span>
                   <span>
                     <strong>{player.playerName}</strong>
-                    <small>{player.teamNameKo ?? player.teamName ?? '소속팀 정보 없음'}</small>
+                    <small>{player.team?.teamNameKo ?? player.team?.teamName ?? player.teamNameKo ?? player.teamName ?? '소속팀 정보 없음'}</small>
                   </span>
                   <em>→</em>
                 </button>
