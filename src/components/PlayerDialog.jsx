@@ -145,6 +145,7 @@ export default function PlayerDialog({ playerId, selectedTransfer, sample, teams
       key: `player:${state.player.playerId}`,
       type: 'player',
       title: state.player.playerName || '선수 상세',
+      imageUrl: photoUrl(state.player.playerPhotoUrl ?? state.player.photoUrl),
       path: `/players?player=${state.player.playerId}`
     });
   }, [state.player]);
