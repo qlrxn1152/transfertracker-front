@@ -187,14 +187,15 @@ export default function HomePage({ sample, teams, refreshKey, session, onPlayerO
         <header className="home-newsroom-head">
           <div>
             <p className="eyebrow">TODAY'S FOOTBALL DESK</p>
-            <h1>방금 들어온 소식</h1>
+            <h1>최신 이적 소식</h1>
           </div>
-          <Link to="/posts">전체 기자 소식 →</Link>
+          <Link to="/posts">전체 소식 →</Link>
         </header>
 
         <div className="home-newsroom-grid">
           <section className="home-newsroom-stream">
-            <div>
+            <div aria-busy={state.loading}>
+              {state.loading && !state.posts.length && <p className="home-newsroom-stream-empty" role="status">최신 소식을 불러오는 중입니다.</p>}
               {state.posts.slice(0, 6).map((post, index) => {
                 const source = state.sources.find(item => item.code === post.source);
                 const postId = post.postId ?? post.id;
@@ -347,7 +348,7 @@ export default function HomePage({ sample, teams, refreshKey, session, onPlayerO
           <div className="home-panel-head">
             <div>
               <p className="eyebrow">LATEST TRANSFERS</p>
-              <h2>최신 이적</h2>
+              <h2>공식 이적 기록</h2>
             </div>
             <Link to="/transfers">전체 보기 →</Link>
           </div>
