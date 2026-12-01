@@ -1,3 +1,4 @@
+import { normalizePlayer, normalizePlayersResponse } from './playerResponse.js';
 import { authSession, HttpError, isLegacyPlatform } from './authSession';
 
 const CURRENT_PRODUCTION_API_URL = 'https://transfertracker-api-production.up.railway.app';
@@ -74,7 +75,7 @@ export function getPlayers({ page, keyWord, leagueCode, teamId }, signal) {
   if (leagueCode) params.set('leagueCode', leagueCode);
   if (teamId) params.set('teamId', teamId);
 
-  return getJson(`/api/players?${params}`, signal);
+  return getJson(`/api/players?${params}`, signal).then(normalizePlayersResponse);
 }
 
 export const getTeams = signal => getJson('/api/teams', signal);
@@ -144,17 +145,6 @@ function normalizePost(post, fallbackSource = '') {
     content: post.content ?? post.postContent ?? '',
     photoUrl: post.photoUrl ?? post.postPhotoUrl ?? null,
     postCreatedAt: post.postCreatedAt ?? post.contentCreatedAt ?? post.createdAt ?? post.publishedAt ?? null
-  };
-}
-
-function normalizePlayer(player) {
-  if (!player || typeof player !== 'object') return player;
-
-  return {
-    ...player,
-    // 이전 응답 형식(id)과 현재 응답 형식(playerId)을 모두 지원한다.
-    // 관심 선수 등록에는 DB PK가 필수라 하나의 값으로 정규화한다.
-    playerId: player.playerId ?? player.id ?? null
   };
 }
 
