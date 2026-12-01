@@ -555,7 +555,7 @@ html[data-veyro-text="large"] .team-detail-view .team-news-feed .post-content{fo
 
 /* Dark theme interaction states: prevent legacy light hover surfaces.
    Keep selected, disabled and semantic status styles intact. */
-@media (hover:hover) {
+@media all {
   :is(.app-main,.app-header,.app-sidebar,.player-detail-dialog,.client-preferences-dialog,.global-search-panel) :is(a,button,[role="button"],summary):not(:disabled):not([aria-disabled="true"]):not(.active):not(.selected):not([aria-pressed="true"]):hover {
     background-color:var(--v-surface-hover)!important;
     background-image:none!important;
@@ -607,5 +607,28 @@ html[data-veyro-text="large"] .team-detail-view .team-news-feed .post-content{fo
 .app-menu-dialog .app-menu-row>span{width:28px;height:28px;}
 .app-menu-dialog .app-menu-shortcuts a[aria-current="page"]{background:#223650!important;border-color:#496993!important;color:#c9daff!important;}
 .app-menu-dialog :is(a,button):focus-visible{outline:2px solid var(--news-accent)!important;outline-offset:2px;}
-@media(hover:hover){.app-menu-dialog :is(.app-menu-shortcuts a,.app-menu-row,.app-menu-head button):hover{background:var(--v-surface-hover)!important;color:var(--v-text)!important;border-color:var(--v-line-strong)!important;}.app-menu-dialog .app-menu-shortcuts a[aria-current="page"]:hover{background:#2b4262!important;}}
+@media all{.app-menu-dialog :is(.app-menu-shortcuts a,.app-menu-row,.app-menu-head button):hover{background:var(--v-surface-hover)!important;color:var(--v-text)!important;border-color:var(--v-line-strong)!important;}.app-menu-dialog .app-menu-shortcuts a[aria-current="page"]:hover{background:#2b4262!important;}}
 @media(max-width:360px){.app-menu.app-menu-dialog{padding:12px!important;}.app-menu-dialog .app-menu-shortcuts a{font-size:11px!important;}}
+
+/* Touch browsers may retain :hover after a tap. Dark interaction colors
+   must apply even when the primary input reports hover:none. */
+@media all {
+  .app-main :is(.home-saved-list a,.home-recent-items a,.home-desk-recent a,.home-newsroom-personal,.team-news-row-link,.team-notification-action,.journal-reading-tools button,.saved-search-add,.team-transfer-row):hover,
+  .app-header .app-menu-trigger:hover,
+  dialog .content-actions button:not(:disabled):hover,
+  dialog .share-card-button:not(:disabled):hover,
+  .app-menu-dialog .app-menu-shortcuts a:hover {
+    background:var(--v-surface-hover,#202b3a)!important;
+    color:var(--v-text,#f1f4f9)!important;
+    border-color:var(--v-line-strong,#344154)!important;
+  }
+  .app-main .journal-reading-mode button.active,
+  :is(.app-main,dialog) .content-actions button[aria-pressed="true"] {
+    background:#223650!important;color:#b7d0ff!important;border-color:#496993!important;
+  }
+}
+@media (hover:none), (pointer:coarse) {
+  :is(.app-main,.app-header,.app-sidebar,dialog,.global-search-panel) :is(a,button,summary,[role="button"]){-webkit-tap-highlight-color:rgba(121,166,255,.16);}
+  :is(.team-card,.players-card,.transfer-story-card,.post-card):hover{transform:none!important;}
+  :is(.app-main,.app-header,.app-sidebar,dialog,.global-search-panel) :is(a,button,summary,[role="button"]):not(:disabled):not([aria-disabled="true"]):not(.active):not(.selected):not([aria-pressed="true"]):active{background-color:var(--v-surface-hover,#202b3a)!important;background-image:none!important;color:var(--v-text,#f1f4f9)!important;}
+}
