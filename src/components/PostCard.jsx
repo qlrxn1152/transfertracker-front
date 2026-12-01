@@ -72,6 +72,9 @@ export default function PostCard({ post, sourceProfile, sample, onRead, onPlayer
   const nonTransfer = ['GENERAL_NEWS', 'MANAGER_CHANGE'].includes(post.newsType);
   const presentations = postTransferPresentations(post, flag);
   const presentation = presentations[0];
+  const stages = new Set(presentations.map(item => item.stageLabel));
+  const stageLabel = stages.size === 1 ? presentation?.stageLabel : stages.size > 1 ? '이적 관련' : null;
+  const tone = nonTransfer ? 'general' : stageLabel === '오피셜' ? 'official' : stageLabel === '계약 연장' ? 'contract' : (presentation || flag === true) ? 'transfer' : 'general';
   const postId = post.postId ?? post.id;
   const { headline, summary } = postCopy(post);
   const actionItem = { key: readKey, type: 'post', title: `${source.name} · ${post.content ?? '기자 소식'}`, summary: post.content ?? '', path: postId ? `/posts/${postId}` : '/posts' };
@@ -107,7 +110,7 @@ export default function PostCard({ post, sourceProfile, sample, onRead, onPlayer
 
   return (
     <article
-      className={`post-card ${read ? 'is-read' : 'is-unread'} ${presentation ? 'transfer-news-card' : ''}`}
+      className={`post-card ${read ? 'is-read' : 'is-unread'} ${presentation ? 'transfer-news-card' : ''} news-tone-${tone}`}
       onClick={openDetail}
       onKeyDown={handleKeyDown}
       role="link"
@@ -116,16 +119,21 @@ export default function PostCard({ post, sourceProfile, sample, onRead, onPlayer
     >
       <div className="post-card-head">
         <span className={`post-status ${flag === true ? 'transfer' : ''}`}>
-          {presentation?.stageLabel || (nonTransfer ? (post.newsType === 'MANAGER_CHANGE' ? '감독 소식' : '기자 소식') : flag === true ? '이적 관련' : '기자 소식')}
+          {stageLabel || (nonTransfer ? (post.newsType === 'MANAGER_CHANGE' ? '감독 소식' : '기자 소식') : flag === true ? '이적 관련' : '기자 소식')}
         </span>
         <time>{formatPostDate(post.postCreatedAt)}</time>
         <span className={`post-read-badge ${read ? 'read' : 'unread'}`} aria-label={read ? '읽음' : '새 글'}><i aria-hidden="true" /></span>
+        {presentation && <button type="button" className="transfer-subject-bookmark post-header-bookmark" aria-pressed={bookmarked} aria-label={bookmarked ? '저장 해제' : '나중에 보기 저장'} onClick={bookmark}>
+          <svg viewBox="0 0 24 24" width="20" height="20" fill={bookmarked ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16l-6-4-6 4z" /></svg>
+        </button>}
       </div>
 
-      {presentations.map((item, index) => <div key={index}>
-        {presentations.length > 1 && <small>{item.stageLabel}</small>}
-        <TransferPostSubject presentation={item} onPlayerOpen={onPlayerOpen} bookmarked={bookmarked} onBookmark={index === 0 ? bookmark : null} />
-      </div>)}
+      {presentation && <div className={`post-subjects ${presentations.length > 1 ? 'is-multiple' : ''}`}>
+        {presentations.map((item, index) => <div className="post-subject-item" key={index}>
+          {stages.size > 1 && <small className="post-subject-stage">{item.stageLabel}</small>}
+          <TransferPostSubject presentation={item} onPlayerOpen={onPlayerOpen} bookmarked={bookmarked} onBookmark={null} />
+        </div>)}
+      </div>}
 
       {!presentation && (post.playerName || post.teamName) && (
         <div className="post-subject">
