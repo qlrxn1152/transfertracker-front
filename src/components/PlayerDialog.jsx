@@ -175,22 +175,18 @@ export default function PlayerDialog({ playerId, selectedTransfer, sample, teams
   const picture = state.player ? photoUrl(state.player.photoUrl) : null;
 
   const currentTeam = useMemo(() => {
-    if (latest?.inTeamName) {
+    const player = state.player;
+    const name = player?.teamName;
+    if (name) {
+      const team = teams.find(candidate => player.teamId != null && String(candidate.teamId) === String(player.teamId)) || resolveTeam(name);
       return {
-        name: teamName(latest).in,
-        logo: teamLogo(latest.inTeamName)
+        name: player.teamNameKo || (team ? teamDisplayName(team) : name),
+        logo: logoUrl(player.teamLogoUrl) || logoUrl(team?.logoUrl)
       };
     }
-
-    const name = state.player?.teamName;
-    const team = name ? resolveTeam(name) : null;
-
-    return name
-      ? {
-          name: state.player.teamNameKo || (team ? teamDisplayName(team) : name),
-          logo: team ? logoUrl(team.logoUrl) : null
-        }
-      : null;
+    if (player && Object.hasOwn(player, 'team')) return null;
+    if (latest?.inTeamName) return { name: teamName(latest).in, logo: teamLogo(latest.inTeamName) };
+    return null;
   }, [latest, state.player, teams]);
 
   const sourceProfile = post => {
