@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { Link } from 'react-router-dom';
+import { Link, NavLink } from 'react-router-dom';
 
 function openClientTool(name) {
   window.dispatchEvent(new Event(name));
@@ -53,16 +53,16 @@ export default function AppMenu({ session, onLogout, open, onOpenChange }) {
           <section>
             <p className="app-menu-label">축구 탐색</p>
             <nav className="app-menu-shortcuts" aria-label="전체 축구 메뉴">
-              <Link to="/" onClick={close}><b>⌂</b><span>홈</span></Link>
-              <Link to="/posts" onClick={close}><b>↔</b><span>이적 소식</span></Link>
-              <Link to="/transfers" onClick={close}><b>✓</b><span>공식 이적 기록</span></Link>
-              <Link to="/fixtures" onClick={close}><b>♜</b><span>경기</span></Link>
-              <Link to="/leagues" onClick={close}><b>▦</b><span>리그</span></Link>
-              <Link to="/teams" onClick={close}><b>◇</b><span>팀</span></Link>
-              <Link to="/players" onClick={close}><b>♙</b><span>선수</span></Link>
+              <NavLink to="/" end={true} onClick={close}><b>⌂</b><span>홈</span></NavLink>
+              <NavLink to="/posts" end={false} onClick={close}><b>↔</b><span>이적 소식</span></NavLink>
+              <NavLink to="/transfers" end={false} onClick={close}><b>✓</b><span>공식 이적 기록</span></NavLink>
+              <NavLink to="/fixtures" end={false} onClick={close}><b>♜</b><span>경기</span></NavLink>
+              <NavLink to="/leagues" end={false} onClick={close}><b>▦</b><span>리그</span></NavLink>
+              <NavLink to="/teams" end={false} onClick={close}><b>◇</b><span>팀</span></NavLink>
+              <NavLink to="/players" end={false} onClick={close}><b>♙</b><span>선수</span></NavLink>
               <Link to={session ? "/account#favorite-teams" : "/login"} onClick={close}><b>☆</b><span>관심</span></Link>
               <Link to={session ? "/account" : "/login"} onClick={close}><b>◎</b><span>MY</span></Link>
-              <Link to="/notifications" onClick={close}><b>♢</b><span>알림함</span></Link>
+              <NavLink to="/notifications" end={false} onClick={close}><b>♢</b><span>알림함</span></NavLink>
             </nav>
           </section>
 
