@@ -266,11 +266,13 @@ export default function AccountPage({ mode, teams, session, onSessionChange, pla
     }
 
     return (
-      <section className="account-page">
+      <section className="account-page account-dashboard">
         <header className="account-hero">
           <p className="eyebrow">MY TRANSFER DESK</p>
           <h1>{session.loginId}님의 관심 목록</h1>
           <p>관심 팀·선수와 관련 기자 소식을 한곳에서 확인합니다. <span className="account-grade">{session.memberGrade || 'USER'}</span></p>
+        <div className="account-overview-counts"><a href="#favorite-teams"><strong>{favorites.length}</strong><span>관심 팀</span></a><a href="#favorite-players"><strong>{favoritePlayers.length}</strong><span>관심 선수</span></a><a href="#followed-journalists"><strong>{journalists.length}</strong><span>팔로우 기자</span></a></div>
+          <button type="button" className="account-view-settings" onClick={() => window.dispatchEvent(new Event("veyro:open-preferences"))}>보기 설정</button>
         </header>
 
         <section className="account-card">
@@ -278,7 +280,7 @@ export default function AccountPage({ mode, teams, session, onSessionChange, pla
             <div><h2>관심 팀 추가</h2><p>팀을 선택하면 내 소식 목록에 반영됩니다.</p></div>
           </div>
           <div className="account-add-row">
-            <select value={selectedTeamId} onChange={event => setSelectedTeamId(event.target.value)}>
+            <select aria-label="추가할 관심 팀" value={selectedTeamId} onChange={event => setSelectedTeamId(event.target.value)}>
               <option value="">팀 선택</option>
               {availableTeams.map(team => <option key={team.teamId} value={team.teamId}>{teamDisplayName(team)}</option>)}
             </select>
@@ -293,7 +295,7 @@ export default function AccountPage({ mode, teams, session, onSessionChange, pla
               <article key={team.teamId} className="account-team">
                 <Link to={`/teams/${team.teamId}`}>
                   <span>{team.teamName?.slice(0, 1)}{logoUrl(team.logoUrl) && <img src={team.logoUrl} alt="" referrerPolicy="no-referrer" />}</span>
-                  <strong>{team.teamName}</strong>
+                  <strong>{teamDisplayName(team)}</strong>
                 </Link>
                 <button type="button" disabled={loading} onClick={() => removeTeam(team.teamId)} aria-label={`${team.teamName} 관심팀 해제`}>해제</button>
               </article>
