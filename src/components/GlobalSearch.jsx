@@ -1,3 +1,4 @@
+import EntityMedia from './EntityMedia';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getPlayers } from '../api/client';
@@ -116,7 +117,7 @@ export default function GlobalSearch({ sample, teams, onPlayerOpen }) {
   function selectTeam(teamId) {
     const team = teams.find(value => String(value.teamId) === String(teamId));
     if (team) {
-      rememberSearch({ key: `team:${team.teamId}`, type: 'team', title: teamDisplayName(team), path: `/teams/${team.teamId}` });
+      rememberSearch({ key: `team:${team.teamId}`, type: 'team', title: teamDisplayName(team), imageUrl: logoUrl(team.logoUrl), path: `/teams/${team.teamId}` });
       setHistory(readSearchHistory());
     }
     setOpen(false);
@@ -127,7 +128,7 @@ export default function GlobalSearch({ sample, teams, onPlayerOpen }) {
   function selectPlayer(playerId) {
     const player = players.find(value => String(value.playerId) === String(playerId));
     if (player) {
-      rememberSearch({ key: `player:${player.playerId}`, type: 'player', title: player.playerName, path: `/players?player=${player.playerId}` });
+      rememberSearch({ key: `player:${player.playerId}`, type: 'player', title: player.playerName, imageUrl: photoUrl(player.playerPhotoUrl ?? player.photoUrl), path: `/players?player=${player.playerId}` });
       setHistory(readSearchHistory());
     }
     setOpen(false);
@@ -170,10 +171,10 @@ export default function GlobalSearch({ sample, teams, onPlayerOpen }) {
                 <button type="button" key={item.key} onClick={() => {
                   setOpen(false);
                   navigate(item.path);
-                }}><span className="global-search-icon">{item.type === 'team' ? 'T' : 'P'}</span><span><strong>{item.title}</strong><small>{item.type === 'team' ? '팀 상세 보기' : '선수 상세 보기'}</small></span><em>→</em></button>
+                }}><EntityMedia className={`global-search-icon ${item.type==='player'?'player':''}`} portrait={item.type==='player'} name={item.title} url={item.type==='team' ? logoUrl(item.imageUrl || teams.find(t=>`team:${t.teamId}`===item.key)?.logoUrl) : photoUrl(item.imageUrl)} /><span><strong>{item.title}</strong><small>{item.type === 'team' ? '팀 상세 보기' : '선수 상세 보기'}</small></span><em>→</em></button>
               )) : <p>아직 검색 기록이 없습니다.</p>}
               <h3>빠른 팀 이동</h3>
-              {quickTeams.map(team => <button type="button" key={team.teamId} onClick={() => selectTeam(team.teamId)}><span className="global-search-icon">{teamDisplayName(team).slice(0, 1)}{logoUrl(team.logoUrl) && <img src={logoUrl(team.logoUrl)} alt="" onError={e => e.currentTarget.remove()} />}</span><span><strong>{teamDisplayName(team)}</strong><small>팀 상세 보기</small></span><em>→</em></button>)}
+              {quickTeams.map(team => <button type="button" key={team.teamId} onClick={() => selectTeam(team.teamId)}><EntityMedia className="global-search-icon" name={teamDisplayName(team)} url={logoUrl(team.logoUrl)} /><span><strong>{teamDisplayName(team)}</strong><small>팀 상세 보기</small></span><em>→</em></button>)}
             </section>
           )}
           {!!teamResults.length && (
@@ -181,12 +182,7 @@ export default function GlobalSearch({ sample, teams, onPlayerOpen }) {
               <h3>팀</h3>
               {teamResults.map(team => (
                 <button type="button" key={team.teamId} onClick={() => selectTeam(team.teamId)}>
-                  <span className="global-search-icon">
-                    {teamDisplayName(team).slice(0, 1)}
-                    {logoUrl(team.logoUrl) && (
-                      <img src={team.logoUrl} alt="" referrerPolicy="no-referrer" />
-                    )}
-                  </span>
+                  <EntityMedia className="global-search-icon" name={teamDisplayName(team)} url={logoUrl(team.logoUrl)} />
                   <span>
                     <strong>{teamDisplayName(team)}</strong>
                     <small>팀 상세 보기</small>
@@ -202,12 +198,7 @@ export default function GlobalSearch({ sample, teams, onPlayerOpen }) {
               <h3>선수</h3>
               {players.map(player => (
                 <button type="button" key={player.playerId} onClick={() => selectPlayer(player.playerId)}>
-                  <span className="global-search-icon player">
-                    {(player.playerName || '?').slice(0, 1)}
-                    {photoUrl(player.playerPhotoUrl ?? player.photoUrl) && (
-                      <img src={photoUrl(player.playerPhotoUrl ?? player.photoUrl)} alt="" referrerPolicy="no-referrer" />
-                    )}
-                  </span>
+                  <EntityMedia className="global-search-icon player" portrait name={player.playerName} url={photoUrl(player.playerPhotoUrl ?? player.photoUrl)} />
                   <span>
                     <strong>{player.playerName}</strong>
                     <small>{player.team?.teamNameKo ?? player.team?.teamName ?? player.teamNameKo ?? player.teamName ?? '소속팀 정보 없음'}</small>
