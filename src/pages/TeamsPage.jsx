@@ -240,8 +240,7 @@ export default function TeamsPage({ teams, error, sample, onPlayerOpen }) {
           </h2>
 
           <p>
-            주요 리그와 TeamCollectionLeague의 유럽 주요 리그 클럽을
-            한곳에서 살펴보세요.
+            리그별 클럽을 찾아 선수 명단과 이적 소식을 확인하세요.
           </p>
         </div>
       </div>
@@ -255,6 +254,7 @@ export default function TeamsPage({ teams, error, sample, onPlayerOpen }) {
             leagueFilter === 'all' ? 'selected' : ''
           }`}
           type="button"
+          aria-pressed={leagueFilter === 'all'}
           onClick={() => setLeagueFilter('all')}
         >
           <span className="league-filter-name">
@@ -276,6 +276,7 @@ export default function TeamsPage({ teams, error, sample, onPlayerOpen }) {
               }`}
               type="button"
               disabled={!counts.get(code)}
+              aria-pressed={leagueFilter === code}
               onClick={() => setLeagueFilter(code)}
             >
               <span className="league-filter-meta">
