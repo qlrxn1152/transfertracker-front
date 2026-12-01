@@ -343,7 +343,7 @@ export default function HomePage({ sample, teams, refreshKey, session, onPlayerO
         </section>
       )}
 
-      <div className="home-grid">
+      <div className="home-grid home-grid-single">
         <section className="home-panel">
           <div className="home-panel-head">
             <div>
@@ -389,39 +389,7 @@ export default function HomePage({ sample, teams, refreshKey, session, onPlayerO
           </div>
         </section>
 
-        <section className="home-panel home-news-panel">
-          <div className="home-panel-head">
-            <div>
-              <p className="eyebrow">TRANSFER JOURNAL</p>
-              <h2>최신 기자 소식</h2>
-            </div>
-            <Link to="/posts">전체 보기 →</Link>
-          </div>
 
-          <div className="home-news-list">
-            {state.posts.slice(0,5).map((post, index) => {
-              const source = state.sources.find(item => item.code === post.source);
-              const postId = post.postId ?? post.id;
-              return (
-                <article key={`${post.source}-${post.postId ?? post.externalPostId ?? index}`}>
-                  <Link to={postId ? `/posts/${postId}` : '/posts'} aria-label={`${source?.name || 'TransferTracker'} 게시물 상세 보기`}>
-                    <JournalistAvatar source={source || { initials: 'TT' }} className="home-news-avatar" />
-                    <div>
-                      <div className="home-news-meta">
-                        <strong>{source?.name || 'TransferTracker'}</strong>
-                        <time>{formatPostDate(post.postCreatedAt)}</time>
-                      </div>
-                      <p>{post.content || ''}</p>
-                    </div>
-                  </Link>
-                </article>
-              );
-            })}
-            {!state.posts.length && (
-              <div className="home-empty">{state.loading ? '불러오는 중...' : '기자 소식이 없습니다.'}</div>
-            )}
-          </div>
-        </section>
       </div>
 
       <section className="home-clubs">
