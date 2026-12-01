@@ -5,6 +5,7 @@ import './styles.css';
 import './veyro-theme.css';
 import './veyro-reference.css';
 import './mobile-experience.css';
+import './veyro-ux.css';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
