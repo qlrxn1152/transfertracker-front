@@ -317,11 +317,12 @@ export default function PostsPage({ sample, teams, selectedTeamId, onSelectedTea
 
       <div className="journal-filters">
         <div className="journal-source-tabs">
-          <button className={sourceFilter === 'all' ? 'active' : ''} type="button" onClick={() => changeSource('all')}>전체</button>
+          <button className={sourceFilter === 'all' ? 'active' : ''} aria-pressed={sourceFilter === 'all'} type="button" onClick={() => changeSource('all')}>전체</button>
           {sources.map(source => (
             <button
               key={source.code}
               className={sourceFilter === source.code ? 'active' : ''}
+              aria-pressed={sourceFilter === source.code}
               type="button"
               onClick={() => changeSource(source.code)}
             >
@@ -382,6 +383,7 @@ export default function PostsPage({ sample, teams, selectedTeamId, onSelectedTea
           <button
             type="button"
             className={`journal-transfer-only ${typeFilter === 'transfer' ? 'active' : ''}`}
+            aria-pressed={typeFilter === 'transfer'}
             onClick={() => setTypeFilter(current => current === 'transfer' ? 'all' : 'transfer')}
           >
             이적 관련만
@@ -394,6 +396,7 @@ export default function PostsPage({ sample, teams, selectedTeamId, onSelectedTea
                 key={option.value}
                 type="button"
                 className={timeFilter === option.value ? 'active' : ''}
+                aria-pressed={timeFilter === option.value}
                 onClick={() => setTimeFilter(option.value)}
               >
                 {option.label}
@@ -403,10 +406,10 @@ export default function PostsPage({ sample, teams, selectedTeamId, onSelectedTea
 
           <label className="search journal-search">
             <span aria-hidden="true">⌕</span>
-            <input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="소식 검색" />
+            <input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="소식 검색" aria-label="기자 소식 검색" />
           </label>
 
-          <button type="button" className={`journal-transfer-only ${unreadOnly ? 'active' : ''}`} onClick={() => setUnreadOnly(current => !current)}>
+          <button type="button" className={`journal-transfer-only ${unreadOnly ? 'active' : ''}`} aria-pressed={unreadOnly} onClick={() => setUnreadOnly(current => !current)}>
             읽지 않은 소식만
           </button>
           {hasActiveFilters && (
