@@ -145,7 +145,7 @@ export default function PlayersPage({ sample, teams, refreshKey, onPlayerOpen })
 
   const visiblePlayers = state.leagueCode && state.leagueCode !== CORE_PLAYER_FILTER && !SERVER_LEAGUE_CODES.has(state.leagueCode)
     ? players.filter(player => {
-      const team = teams.find(candidate => candidate.teamName === player.teamName || teamDisplayName(candidate) === (player.teamNameKo ?? player.teamName));
+      const team = teams.find(candidate => player.teamId != null && String(candidate.teamId) === String(player.teamId)) || teams.find(candidate => candidate.teamName === player.teamName || teamDisplayName(candidate) === (player.teamNameKo ?? player.teamName));
       const playerLeague = teamLeague(team);
       return state.leagueCode === OTHER_LEAGUE_CODE ? playerLeague === OTHER_LEAGUE_CODE : playerLeague === state.leagueCode;
     })
@@ -196,9 +196,11 @@ export default function PlayersPage({ sample, teams, refreshKey, onPlayerOpen })
         <div className="players-cards" aria-live="polite">
           {visiblePlayers.map(item => {
             const displayTeamName = item.teamNameKo ?? item.teamName;
-            const team = teams.find(candidate => candidate.teamName === item.teamName)
+            const team = teams.find(candidate => item.teamId != null && String(candidate.teamId) === String(item.teamId))
+              || teams.find(candidate => candidate.teamName === item.teamName)
               || teams.find(candidate => teamDisplayName(candidate) === displayTeamName);
             const picture = photoUrl(item.photoUrl);
+            const crest = logoUrl(item.teamLogoUrl) || logoUrl(team?.logoUrl);
 
             return (
               <button className="players-card" type="button" key={item.playerId} onClick={() => onPlayerOpen(Number(item.playerId))}>
@@ -214,7 +216,7 @@ export default function PlayersPage({ sample, teams, refreshKey, onPlayerOpen })
                   <div className="players-team">
                     <span>
                       {displayTeamName?.slice(0,1) || '?'}
-                      {team && logoUrl(team.logoUrl) && <img src={team.logoUrl} alt="" referrerPolicy="no-referrer" />}
+                      {crest && <img src={crest} alt="" referrerPolicy="no-referrer" />}
                     </span>
                     <strong>{displayTeamName || '소속팀 정보 없음'}</strong>
                   </div>
