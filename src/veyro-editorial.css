@@ -124,3 +124,104 @@ html[data-veyro-text="large"] .post-detail-head h1 {font-size:22px!important;}
 html[data-veyro-motion="true"] .app-shell *,html[data-veyro-motion="true"] .app-shell *::before,html[data-veyro-motion="true"] .app-shell *::after {scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important;}
 
 .home-grid.home-grid-single {grid-template-columns:minmax(0,1fr)!important;}
+
+/* News feed refresh: keep all presentation and navigation data unchanged. */
+:root{
+  --v-bg:#0c1017;
+  --v-bg-soft:#101620;
+  --v-surface:#151b25;
+  --v-surface-raised:#1d2634;
+  --v-surface-hover:#202b3a;
+  --v-line:#344154;
+  --v-line-soft:rgba(170,190,219,.15);
+  --v-text:#f1f4f9;
+  --v-text-muted:#a5aebf;
+  --v-text-faint:#98a7ba;
+  --news-accent:#79a6ff;
+}
+.journal-page{max-width:820px!important;width:100%;min-width:0}
+.journal-feed{gap:14px!important}
+.journal-page .journal-feed .post-card,
+.journal-page .journal-feed .post-card.is-read,
+.journal-page .journal-feed .post-card.is-unread{
+  background:var(--v-surface)!important;
+  border:1px solid var(--v-line-soft)!important;
+  border-radius:14px!important;
+  box-shadow:none!important;
+  padding:18px 20px!important;
+  min-width:0;
+}
+.journal-page .journal-feed .post-card:hover{border-color:var(--v-line-strong)!important;background:#18202c!important}
+.journal-page .journal-feed .post-card:focus-visible{outline:2px solid var(--news-accent);outline-offset:3px}
+.post-card.news-tone-transfer{--card-accent:var(--news-accent)}
+.post-card.news-tone-official{--card-accent:#86d9a5}
+.post-card.news-tone-contract{--card-accent:#ebc87b}
+.post-card.news-tone-general{--card-accent:var(--v-text-muted)}
+.journal-page .journal-feed .post-card .post-status{
+  background:transparent!important;color:var(--card-accent,var(--news-accent))!important;
+  border:0!important;padding:0!important;font-size:12px!important;letter-spacing:.025em;
+}
+.post-card .post-card-head{flex-wrap:nowrap!important;gap:8px!important;min-height:32px}
+.post-card .post-card-head time{width:auto!important;align-self:center;margin:0 0 0 auto!important;font-size:12px!important;white-space:normal;text-align:right}
+.post-card .post-read-badge{width:12px!important;height:12px!important;border:0!important;background:transparent!important;flex:none}
+.post-card .post-read-badge.unread i{width:7px;height:7px;background:var(--news-accent)!important}
+.post-card .post-read-badge.read i{background:var(--v-text-faint)!important;width:5px;height:5px}
+.post-card .post-header-bookmark{width:40px;height:40px;flex:0 0 40px;color:var(--v-text-muted)}
+.post-card .post-header-bookmark[aria-pressed=true]{color:var(--news-accent)}
+.post-card .post-header-bookmark:hover{background:var(--v-surface-raised);border-radius:8px}
+.post-card .post-subjects{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:8px}
+.post-card .post-subjects.is-multiple{grid-template-columns:repeat(2,minmax(0,1fr))}
+.post-card .post-subject-item{min-width:0}
+.post-card .post-subjects.is-multiple .post-subject-item{background:var(--v-surface-raised);border:1px solid var(--v-line-soft);border-radius:10px;padding:10px}
+.post-card .post-subject-stage{display:block;color:var(--card-accent,var(--news-accent));font-size:11px;margin-bottom:6px}
+.post-card.transfer-news-card .post-subjects .transfer-subject{padding:0;gap:14px;align-items:center}
+.post-card.transfer-news-card .post-subjects .transfer-subject-portrait{
+  flex:0 0 76px;width:76px;height:88px;border-radius:10px;
+  background:var(--v-surface-raised);border-color:var(--v-line-soft);color:var(--v-text-muted)
+}
+.post-card.transfer-news-card .post-subjects .transfer-subject-portrait img{object-fit:contain}
+.post-card.transfer-news-card .post-subjects .transfer-subject-main{gap:7px;min-width:0}
+.post-card.transfer-news-card .post-subjects .transfer-subject-name{font-size:18px;line-height:1.35}
+.post-card.transfer-news-card .post-subjects .transfer-subject-route{
+  display:flex;flex-wrap:wrap;align-items:center;gap:8px;
+  padding:9px 12px;background:var(--v-bg);border:1px solid var(--v-line-soft);border-radius:9px;
+}
+.post-card .post-subjects .transfer-subject-arrow{color:var(--news-accent);font-size:17px}
+.post-card .post-subjects .transfer-subject-team{font-size:13px;color:var(--v-text);min-width:0}
+.post-card .post-subjects .transfer-subject-team>span:last-child{overflow-wrap:anywhere}
+.post-card .post-subjects .transfer-subject-logo{width:28px;height:28px;flex-basis:28px;background:var(--v-surface-raised)}
+.post-card.transfer-news-card .post-subjects.is-multiple .transfer-subject{gap:10px}
+.post-card.transfer-news-card .post-subjects.is-multiple .transfer-subject-portrait{width:48px;height:60px;flex-basis:48px;font-size:18px}
+.post-card.transfer-news-card .post-subjects.is-multiple .transfer-subject-name{font-size:15px}
+.post-card.transfer-news-card .post-subjects.is-multiple .transfer-subject-route{padding:6px;gap:5px}
+.post-card .post-subjects.is-multiple .transfer-subject-logo{width:22px;height:22px;flex-basis:22px}
+.post-card .post-subjects.is-multiple .transfer-subject-team{font-size:12px}
+.journal-page .journal-feed .post-card .post-copy{padding-top:14px!important}
+.journal-page .journal-feed .post-card .post-copy h2{font-size:19px!important;line-height:1.5!important;font-weight:750;letter-spacing:-.025em;color:var(--v-text)!important}
+.journal-page .journal-feed .post-card .post-copy .post-content{font-size:15px!important;line-height:1.7!important;color:var(--v-text-muted)!important;margin:7px 0 0!important}
+.journal-page .journal-feed .post-card .post-card-foot{
+  display:flex!important;align-items:center;flex-wrap:wrap;gap:9px!important;
+  margin-top:14px!important;padding-top:12px!important;border-top:1px solid var(--v-line-soft)!important
+}
+.journal-page .journal-feed .post-card .post-card-foot .post-source{flex:1 1 auto;min-width:0;width:auto;max-width:none;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
+.journal-page .journal-feed .post-card .post-card-foot .content-actions{display:flex!important;flex-wrap:wrap;gap:5px;margin-left:auto!important}
+.journal-page .journal-feed .post-card .post-card-foot>a{color:#a8c5ff!important;font-size:12px!important;white-space:nowrap}
+html[data-veyro-density="compact"] .journal-page .journal-feed .post-card{padding:12px 15px!important}
+html[data-veyro-text="large"] .journal-page .journal-feed .post-card .post-copy .post-content{font-size:17px!important}
+@media(max-width:600px){
+  .journal-page .journal-feed .post-card,.journal-page .journal-feed .post-card.is-read,.journal-page .journal-feed .post-card.is-unread{padding:14px!important}
+  .post-card .post-subjects.is-multiple{grid-template-columns:minmax(0,1fr)}
+  .post-card.transfer-news-card .post-subjects .transfer-subject-portrait{width:64px;height:76px;flex-basis:64px}
+  .post-card.transfer-news-card .post-subjects .transfer-subject{gap:10px}
+  .post-card.transfer-news-card .post-subjects .transfer-subject-name{font-size:17px}
+  .post-card.transfer-news-card .post-subjects .transfer-subject-route{padding:7px;gap:5px}
+  .post-card .post-subjects .transfer-subject-logo{width:24px;height:24px;flex-basis:24px}
+  .journal-page .journal-feed .post-card .post-copy h2{font-size:17px!important}
+  .post-card .post-header-bookmark{width:44px;height:44px;flex-basis:44px}
+  .post-card .post-card-head time{font-size:11px!important}
+  .journal-page .journal-feed .post-card .post-card-foot .content-actions button{min-height:40px}
+}
+
+/* Preserve editorial accessibility preferences after the feed overrides. */
+html[data-veyro-text="large"] .journal-page .journal-feed .post-card .post-copy h2{font-size:22px!important;}
+html[data-veyro-density="compact"] .journal-page .journal-feed .post-card.is-read,html[data-veyro-density="compact"] .journal-page .journal-feed .post-card.is-unread{padding:12px 15px!important;}
