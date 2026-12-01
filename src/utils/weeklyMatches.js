@@ -10,8 +10,8 @@ export function remainingWeekDates(now = new Date()) {
   return Array.from({length:7-weekday},(_,i)=>dateKey(new Date(noon.getTime()+i*86400000)));
 }
 const upcoming = new Set(['NOT_STARTED','NS','SCHEDULED']);
-const rivalry = [[33,40],[42,49],[50,33],[541,529],[157,165],[489,496],[85,81]];
-const prominent = new Set([33,40,42,49,50,47,541,529,157,165,489,505,85,81,496,505]);
+const rivalry = [[33,40],[42,49],[50,33],[541,529],[157,165],[489,505],[85,81]];
+const prominent = new Set([33,40,42,49,50,47,541,529,157,165,489,505,85,81,496]);
 export function rank(f, favorites) {
   const ids = [Number(f.homeTeam?.apiFootballId),Number(f.awayTeam?.apiFootballId)];
   const rival = rivalry.some(pair => pair.every(id => ids.includes(id)));
