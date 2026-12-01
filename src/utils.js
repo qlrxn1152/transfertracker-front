@@ -8,8 +8,8 @@ export const displayDate = value =>
     : (value || '—');
 
 export const typeLabel = value =>
-  ({ IN: '영입', OUT: '방출', LOAN: '임대', TRANSFER: '이적', FREE: '자유계약' }[
-    String(value || '').toUpperCase()
+  ({ IN: '영입', OUT: '방출', LOAN: '임대', TRANSFER: '이적', FREE: '자유계약', 'FREE AGENT': '자유계약', FREE_AGENT: '자유계약', 'RETURN FROM LOAN': '임대 복귀', RETURN_FROM_LOAN: '임대 복귀', 'N/A': '미확인' }[
+    String(value || '').trim().toUpperCase()
   ] || value || '—');
 
 export const photoUrl = value =>
