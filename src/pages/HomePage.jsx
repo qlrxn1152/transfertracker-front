@@ -1,3 +1,4 @@
+import EntityMedia from '../components/EntityMedia';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getFavoriteTeams, getPostSources, getPostsBySource, getTransfers } from '../api/client';
@@ -271,10 +272,7 @@ export default function HomePage({ sample, teams, refreshKey, session, onPlayerO
                 <div className="home-desk-teams">
                   {desk.favorites.slice(0, 4).map(team => (
                     <Link to={`/teams/${team.teamId}`} key={team.teamId}>
-                      <span>
-                        {(team.teamName || '?').slice(0, 1)}
-                        {logoUrl(team.logoUrl) && <img src={team.logoUrl} alt="" referrerPolicy="no-referrer" />}
-                      </span>
+                      <EntityMedia className="home-entity-icon" name={teamDisplayName(team)} url={logoUrl(team.logoUrl)} />
                       <strong>{team.teamName}</strong>
                     </Link>
                   ))}
@@ -304,7 +302,7 @@ export default function HomePage({ sample, teams, refreshKey, session, onPlayerO
               <div className="home-desk-block-head"><strong>최근 본 팀</strong><span>{desk.recent.length}</span></div>
               {desk.recent.length ? (
                 <div className="home-desk-recent">
-                  {desk.recent.map(team => <Link to={`/teams/${team.teamId}`} key={team.teamId}>{team.teamName}</Link>)}
+                  {desk.recent.map(team => <Link to={`/teams/${team.teamId}`} key={team.teamId}><EntityMedia className="home-entity-icon" name={team.teamName} url={logoUrl(teams.find(t=>String(t.teamId)===String(team.teamId))?.logoUrl || team.logoUrl)} /><strong>{team.teamName}</strong></Link>)}
                 </div>
               ) : (
                 <p className="home-desk-muted">팀 상세를 둘러보면 최근 본 팀이 여기에 표시됩니다.</p>
@@ -342,7 +340,7 @@ export default function HomePage({ sample, teams, refreshKey, session, onPlayerO
       {!!recentItems.length && (
         <section className="home-recent-items" aria-label="최근 본 콘텐츠">
           <div className="home-panel-head"><div><p className="eyebrow">CONTINUE EXPLORING</p><h2>최근 본 콘텐츠</h2></div><span>{recentItems.length}개</span><button className="home-saved-clear" type="button" onClick={() => clearRecentItems()}>비우기</button></div>
-          <div>{recentItems.slice(0, 6).map(item => <Link to={item.path || '/'} key={item.key}><small>{item.type === 'team' ? '팀' : item.type === 'player' ? '선수' : '콘텐츠'}</small><strong>{item.title}</strong><span>이어 보기 →</span></Link>)}</div>
+          <div>{recentItems.slice(0, 6).map(item => <Link to={item.path || '/'} key={item.key}><EntityMedia className="home-recent-icon" portrait={item.type==='player'} name={item.title} url={item.type==='team'?logoUrl(item.imageUrl || teams.find(t=>`team:${t.teamId}`===item.key)?.logoUrl):item.type==='player'?photoUrl(item.imageUrl):null}/><div className="home-recent-copy"><small>{item.type === 'team' ? '팀' : item.type === 'player' ? '선수' : '콘텐츠'}</small><strong>{item.title}</strong><span>이어 보기 →</span></div></Link>)}</div>
         </section>
       )}
 
@@ -406,10 +404,7 @@ export default function HomePage({ sample, teams, refreshKey, session, onPlayerO
         <div className="home-club-list">
           {shortcutTeams.map(team => (
             <Link to={`/teams/${team.teamId}`} key={team.teamId}>
-              <span>
-                {teamDisplayName(team).slice(0,1)}
-                {logoUrl(team.logoUrl) && <img src={team.logoUrl} alt="" referrerPolicy="no-referrer" />}
-              </span>
+              <EntityMedia className="home-entity-icon" name={teamDisplayName(team)} url={logoUrl(team.logoUrl)} />
               <strong>{teamDisplayName(team)}</strong>
             </Link>
           ))}
