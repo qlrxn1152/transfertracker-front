@@ -73,8 +73,8 @@ export default function PostCard({ post, sourceProfile, sample, onRead, onPlayer
   const presentations = postTransferPresentations(post, flag);
   const presentation = presentations[0];
   const stages = new Set(presentations.map(item => item.stageLabel));
-  const stageLabel = stages.size === 1 ? presentation?.stageLabel : '이적 관련';
-  const tone = stageLabel === '오피셜' ? 'official' : stageLabel === '계약 연장' ? 'contract' : presentation || flag === true ? 'transfer' : 'general';
+  const stageLabel = stages.size === 1 ? presentation?.stageLabel : stages.size > 1 ? '이적 관련' : null;
+  const tone = nonTransfer ? 'general' : stageLabel === '오피셜' ? 'official' : stageLabel === '계약 연장' ? 'contract' : (presentation || flag === true) ? 'transfer' : 'general';
   const postId = post.postId ?? post.id;
   const { headline, summary } = postCopy(post);
   const actionItem = { key: readKey, type: 'post', title: `${source.name} · ${post.content ?? '기자 소식'}`, summary: post.content ?? '', path: postId ? `/posts/${postId}` : '/posts' };
