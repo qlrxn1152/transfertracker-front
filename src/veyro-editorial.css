@@ -313,3 +313,56 @@ html[data-veyro-density="compact"] .journal-page .journal-feed .post-card.is-rea
 @media(max-width:430px){.team-detail-view .team-transfer-row{grid-template-columns:42px minmax(0,1fr);}.team-detail-view .team-transfer-meta{grid-column:2;justify-items:start;text-align:left;}.team-detail-view .team-match-line{grid-template-columns:40px minmax(0,1fr) 46px minmax(0,1fr) 20px!important;gap:4px!important;}.team-detail-view .team-match-club strong{font-size:11px!important;}.team-detail-view .team-match-line time{font-size:10px!important;}}
 html[data-veyro-text="large"] .team-detail-view .team-news-feed .post-copy h2{font-size:22px!important;}
 html[data-veyro-text="large"] .team-detail-view .team-news-feed .post-content{font-size:17px!important;}
+
+
+/* Player dialog: explicit grid placement avoids absolute portrait displacing the profile. */
+.player-detail-dialog .player-detail{min-width:0;grid-template-columns:minmax(0,1fr);gap:14px;padding-bottom:14px;}
+.player-detail-dialog .player-detail-hero{grid-template-columns:110px minmax(0,1fr) auto;align-items:center;gap:16px;min-height:0!important;padding:44px 22px 22px!important;background:var(--v-surface)!important;}
+.player-detail-dialog .player-detail-hero-bg{display:none;}
+.player-detail-dialog .player-detail-photo{position:relative;inset:auto;grid-column:1;grid-row:1;width:110px;height:122px;align-self:center;opacity:1;border-radius:12px;background:var(--v-surface-raised);overflow:hidden;}
+.player-detail-dialog .player-detail-photo img{inset:0;object-fit:cover;filter:none;}
+.player-detail-dialog .player-detail-profile{grid-column:2;grid-row:1;width:100%;max-width:none;min-width:0;padding:0!important;}
+.player-detail-dialog .player-detail-profile h2{font-size:clamp(22px,3vw,32px)!important;line-height:1.25;word-break:keep-all;overflow-wrap:anywhere;}
+.player-detail-dialog .player-detail-meta{font-size:13px;margin-top:8px;}
+.player-detail-dialog .player-detail-current-team{min-width:0;overflow-wrap:anywhere;}
+.player-detail-dialog .player-detail-current-team img{flex:none;}
+.player-detail-dialog .player-detail-actions{gap:7px;margin-top:10px;}
+.player-detail-dialog .player-detail-actions .content-actions{margin-left:0!important;flex-wrap:wrap;}
+.player-detail-dialog .player-follow-button{min-height:40px;background:#223650!important;color:#b7d0ff!important;border-color:var(--v-line-strong)!important;}
+.player-detail-dialog .player-follow-button.is-following{background:#214638!important;color:#86d9a5!important;}
+.player-detail-dialog .player-detail-latest{grid-column:3;grid-row:1;margin:0!important;}
+.player-detail-dialog .player-detail-highlight,.player-detail-dialog .player-detail-statistics,.player-detail-dialog .player-detail-history,.player-detail-dialog .player-detail-news{min-width:0;margin:0 14px!important;padding:16px!important;}
+.player-detail-dialog .player-season-stat-list{margin-top:12px;}
+.player-detail-dialog .player-season-stat-list article{background:var(--v-surface-raised)!important;border-color:var(--v-line-soft)!important;}
+.player-detail-dialog .player-season-stat-list header{flex-wrap:wrap;gap:6px;}
+.player-detail-dialog .player-season-stat-list header strong,.player-detail-dialog .player-season-stat-list b{color:var(--v-text)!important;font-size:14px;}
+.player-detail-dialog .player-season-stat-list header span,.player-detail-dialog .player-season-stat-list small{color:var(--v-text-muted)!important;font-size:12px;}
+.player-detail-dialog .player-detail-route{margin:14px 0;gap:8px;}
+.player-detail-dialog .player-detail-club strong{max-width:100%!important;white-space:normal;overflow-wrap:anywhere;}
+.player-detail-dialog .player-detail-summary strong{overflow-wrap:anywhere;}
+.player-detail-dialog .player-detail-history-row{min-width:0;grid-template-columns:76px minmax(0,1fr) 24px minmax(0,1fr) minmax(0,90px) minmax(0,75px);gap:8px;}
+.player-detail-dialog .player-detail-history-club strong{white-space:normal;overflow-wrap:anywhere;}
+.player-detail-dialog .player-detail-history-type,.player-detail-dialog .player-detail-history-fee{white-space:normal;overflow-wrap:anywhere;}
+.player-detail-dialog .player-detail-news-meta{flex-wrap:wrap;}
+@media(max-width:760px){
+  .player-detail-dialog{box-sizing:border-box;width:100%!important;max-width:100%!important;height:100dvh;max-height:100dvh!important;overflow-x:hidden;}
+  .player-detail-dialog .player-detail-hero{grid-template-columns:76px minmax(0,1fr)!important;gap:12px!important;padding:52px 14px 16px!important;}
+  .player-detail-dialog .player-detail-photo{position:relative!important;inset:auto!important;width:76px!important;height:88px!important;grid-column:1;grid-row:1;align-self:start;}
+  .player-detail-dialog .player-detail-profile{grid-column:2;grid-row:1;max-width:none!important;width:100%;min-width:0;}
+  .player-detail-dialog .player-detail-profile h2{font-size:24px!important;}
+  .player-detail-dialog .player-detail-latest{display:none!important;}
+  .player-detail-dialog .player-detail-actions .content-actions{display:flex!important;}
+  .player-detail-dialog .player-detail-highlight,.player-detail-dialog .player-detail-statistics,.player-detail-dialog .player-detail-history,.player-detail-dialog .player-detail-news{margin:0 10px!important;padding:14px!important;}
+  .player-detail-dialog .player-detail-summary,.player-detail-dialog .player-detail-summary.without-fee{grid-template-columns:minmax(0,1fr)!important;}
+  .player-detail-dialog .player-detail-summary>div{grid-template-columns:minmax(0,1fr) minmax(0,1fr);text-align:left;}
+  .player-detail-dialog .player-detail-summary>div+div{border-left:0;border-top:1px solid var(--v-line-soft);}
+  .player-detail-dialog .player-detail-summary strong{text-align:right;}
+  .player-detail-dialog .player-detail-history-row{grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr)!important;gap:8px!important;padding:12px 0;}
+  .player-detail-dialog .player-detail-history-row time{grid-column:1/-1;font-size:12px;}
+  .player-detail-dialog .player-detail-history-club{display:grid;justify-items:center;text-align:center;}
+  .player-detail-dialog .player-detail-history-club strong{max-width:100%;font-size:12px;}
+  .player-detail-dialog .player-detail-history-type{grid-column:1/3;justify-self:start;margin:0!important;}
+  .player-detail-dialog .player-detail-history-fee{grid-column:3;justify-self:end;margin:0!important;}
+  .player-detail-dialog .player-detail-close{width:44px;height:44px;top:6px;right:8px;}
+  .player-detail-dialog .player-season-stat-list article>div{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;}
+}
