@@ -1,0 +1,86 @@
+/* Editorial UI refresh. Keep existing layout, routes and preference controls. */
+:root {
+  --v-bg:#101318;
+  --v-bg-soft:#151a21;
+  --v-surface:#191e26;
+  --v-surface-raised:#232a35;
+  --v-surface-hover:#2b3441;
+  --v-text:#f3f5f8;
+  --v-text-muted:#b7c1cf;
+  --v-text-faint:#96a3b5;
+  --v-line:#394453;
+  --v-line-soft:rgba(183,193,207,.16);
+  --v-line-strong:rgba(183,193,207,.34);
+  --v-lime:#78aaff;
+  --v-lime-dim:#a9c9ff;
+}
+.app-shell {background:var(--v-bg);}
+.app-sidebar {background:var(--v-bg-soft);}
+.app-header {background:rgba(16,19,24,.96)!important;}
+.app-sidebar .app-nav-link {min-height:44px;font-size:14px!important;}
+.app-side-nav {gap:5px;}
+.app-sidebar .app-nav-link.active {box-shadow:inset 3px 0 #78aaff;}
+.app-account-link {font-size:13px!important;}
+.app-header .global-search-box input {font-size:14px!important;}
+.app-main :where(a,button,input,select,textarea):focus-visible,
+.app-shell :where(a,button,input,select,textarea):focus-visible {
+  outline:2px solid #a9c9ff;outline-offset:3px;
+}
+.home-newsroom,.journal-feed .post-card,.post-card {
+  background:var(--v-surface)!important;
+}
+.home-newsroom-head h1 {font-size:clamp(23px,2.2vw,30px);letter-spacing:-.045em;}
+.home-newsroom-head>a,.home-panel-head>a {font-size:13px!important;font-weight:650;}
+.home-newsroom-stream a {padding:16px 0;align-items:start;}
+.home-newsroom-stream a:first-child {padding:16px 0;}
+.home-newsroom-stream a>span:nth-child(2) strong,
+.home-newsroom-stream a:first-child>span:nth-child(2) strong {font-size:13px;font-weight:650;}
+.home-newsroom-stream a>span:nth-child(2) small,
+.home-newsroom-stream a:first-child>span:nth-child(2) small {
+  font-size:15px;line-height:1.65;-webkit-line-clamp:2;color:var(--v-text)!important;
+  overflow-wrap:anywhere;
+}
+.home-newsroom-stream time {font-size:12px;color:var(--v-text-muted)!important;}
+.home-newsroom-stream a:hover small {color:var(--v-lime-dim)!important;}
+.home-newsroom-side {background:var(--v-bg-soft);}
+.home-newsroom-explore a {min-height:44px;}
+.home-transfer-list button {min-height:60px;}
+.home-news-list p {line-height:1.65;}
+.journal-feed .post-card,.post-card {border-radius:14px!important;}
+.post-copy h2 {font-size:19px;line-height:1.55;overflow-wrap:anywhere;}
+.post-content,.journal-feed .post-content {font-size:15px!important;line-height:1.8!important;overflow-wrap:anywhere;}
+.post-related-chip {min-height:32px;}
+.post-card-foot button {min-height:36px;}
+.team-card,.players-card,.transfer-story-card,.fixture-row {border-radius:12px!important;}
+.fixture-team strong {font-size:13px!important;}
+@media (hover:hover) {
+  .team-card:hover,.transfer-story-card:hover,.journal-feed .post-card:hover {
+    border-color:var(--v-line-strong)!important;
+  }
+}
+@media(max-width:1100px) {
+  .app-mobile-nav {background:rgba(16,19,24,.98);}
+  .app-mobile-nav .app-nav-link {font-size:11px!important;min-height:48px;}
+}
+@media(max-width:600px) {
+  .home-newsroom-head {gap:8px;align-items:center;}
+  .home-newsroom-head h1 {font-size:22px;}
+  .home-newsroom-head>a {font-size:12px!important;white-space:nowrap;}
+  .home-newsroom-stream a {grid-template-columns:31px minmax(0,1fr);gap:7px 10px;padding:13px 0;}
+  .home-newsroom-stream a:first-child {padding:13px 0;}
+  .home-newsroom-stream time {display:block;grid-column:2;font-size:11px;}
+  .home-newsroom-stream a>span:nth-child(2) small,
+  .home-newsroom-stream a:first-child>span:nth-child(2) small {font-size:14px;line-height:1.6;-webkit-line-clamp:3;}
+  .post-copy h2 {font-size:17px;}
+  .post-content,.journal-feed .post-content {font-size:14px!important;line-height:1.75!important;}
+  .post-card-foot button {min-height:44px;}
+  .app-header .global-search-box input {font-size:12px!important;}
+}
+html[data-veyro-density="compact"] .home-newsroom-stream a {padding-block:9px;}
+html[data-veyro-density="compact"] .journal-feed .post-card {padding:14px!important;}
+html[data-veyro-text="large"] .home-newsroom-stream a>span:nth-child(2) small,
+html[data-veyro-text="large"] .post-content,
+html[data-veyro-text="large"] .journal-feed .post-content {font-size:17px!important;}
+@media(prefers-reduced-motion:reduce) {
+  .app-shell *, .app-shell *::before,.app-shell *::after {scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important;}
+}
