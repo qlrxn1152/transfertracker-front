@@ -4,6 +4,7 @@ import { getFavoriteTeams, getPostSources, getPostsBySource, getTransfers } from
 import { demo } from '../demo';
 import { POST_SOURCES } from '../constants';
 import { clearBookmarks, clearRecentItems, dismiss, hasDismissed, readBookmarks, readRecentItems, removeBookmark } from '../utils/clientStore';
+import WeeklyMatches from '../components/WeeklyMatches';
 import PwaInstallPrompt from '../components/PwaInstallPrompt';
 import JournalistAvatar from '../components/JournalistAvatar';
 import {
@@ -170,6 +171,7 @@ export default function HomePage({ sample, teams, refreshKey, session, onPlayerO
       .slice(0, 5);
   }, [state.transfers]);
 
+  const shortcutTeams = [...new Map([...desk.favorites, ...desk.recent, ...teams].filter(t => t?.teamId != null).map(t => [String(t.teamId), teams.find(item => String(item.teamId) === String(t.teamId)) || t])).values()].slice(0, 8);
   const findTeam = name => {
     const matches = teams.filter(team => team.teamName === name);
     return matches.length === 1 ? matches[0] : null;
@@ -183,6 +185,7 @@ export default function HomePage({ sample, teams, refreshKey, session, onPlayerO
 
   return (
     <section className="home-page">
+      <WeeklyMatches sample={sample} teams={teams} favorites={desk.favorites} refreshKey={refreshKey} />
       <section className="home-newsroom" aria-label="오늘의 축구 브리핑">
         <header className="home-newsroom-head">
           <div>
@@ -401,7 +404,7 @@ export default function HomePage({ sample, teams, refreshKey, session, onPlayerO
           <Link to="/teams">전체 팀 보기 →</Link>
         </div>
         <div className="home-club-list">
-          {teams.slice(0,8).map(team => (
+          {shortcutTeams.map(team => (
             <Link to={`/teams/${team.teamId}`} key={team.teamId}>
               <span>
                 {teamDisplayName(team).slice(0,1)}
