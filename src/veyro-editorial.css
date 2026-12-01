@@ -421,3 +421,59 @@ html[data-veyro-text="large"] .team-detail-view .team-news-feed .post-content{fo
 .client-preferences-head button{min-width:44px;min-height:44px;}
 @media(max-width:900px){.fixture-page-detail-open>.fixture-status-filter{display:none!important;}}
 @media(max-width:600px){.fixture-page .fixture-detail-panel{padding:12px!important;}.fixture-detail-panel .fixture-detail-tabs button{font-size:10px!important;}.fixture-detail-panel .fixture-team.large strong{font-size:12px!important;}.account-page{padding:16px 0 64px!important;}.account-dashboard .account-hero,.account-dashboard .account-card,.account-page .post-push-settings{padding:14px!important;}.account-page :is(.account-team-grid,.account-player-grid,.account-journalist-grid){grid-template-columns:minmax(0,1fr);}.account-page .account-form input,.account-page .account-add-row select{font-size:16px!important;}.account-overview-counts strong{font-size:21px;}}
+
+
+/* Shared desktop canvas, compact filters and weekly football schedule. */
+.app-main.container{max-width:none!important;width:auto!important;min-width:0;box-sizing:border-box;margin-right:0!important;}
+.app-main>.home-page,.app-main>.players-page,.app-main>.transfer-market-view,.app-main>.view:not(.journal-page){width:100%;max-width:1440px!important;margin-inline:auto!important;min-width:0;}
+.app-main>.journal-page{margin-inline:auto!important;}
+.transfer-market-view :is(.transfer-market-head,.transfer-market-toolbar,.transfer-story-feed){max-width:none!important;width:100%;min-width:0;}
+.transfer-market-view .transfer-story-feed{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))!important;}
+.transfer-market-view .transfer-story-card{min-width:0;background:var(--v-surface)!important;box-shadow:none!important;padding:16px!important;}
+.transfer-market-view .transfer-story-avatar img,.players-card .players-photo img{object-fit:cover!important;}
+.players-page .players-cards{grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr))!important;}
+.players-page .players-card{min-height:108px!important;padding:12px!important;gap:12px!important;}
+.players-page .players-photo{width:70px!important;height:78px!important;flex:none;overflow:hidden;border-radius:9px;}
+.players-page .players-card-copy{min-width:0;}
+.players-page .players-card-copy h3{margin:0 0 7px!important;font-size:16px!important;}
+.players-page .players-team strong{font-size:12px!important;white-space:normal!important;}
+.players-page .players-open{font-size:12px!important;}
+.player-api-filters,.transfer-api-filters{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(160px,240px);align-items:start;gap:12px!important;padding:12px;background:var(--v-surface);border:1px solid var(--v-line-soft);border-radius:12px;}
+.list-filter-toolbar{min-width:0;}
+.compact-filters{display:flex!important;flex-wrap:wrap!important;gap:6px!important;min-width:0;}
+.compact-filters .league-group-options{display:flex!important;flex:1 0 100%;flex-wrap:wrap!important;gap:6px!important;padding:8px 0 0;border-top:1px solid var(--v-line-soft);}
+.compact-filters .league-group-toggle[aria-expanded=true]{color:#b7d0ff!important;border-color:var(--news-accent)!important;}
+.team-select-filter select{max-width:100%;width:100%;}
+.app-header .global-search-box:focus-within{border-color:var(--news-accent)!important;box-shadow:0 0 0 2px #79a6ff33!important;}
+.app-header .global-search-box input:focus-visible{outline:none!important;}
+.global-search-panel em{color:var(--news-accent)!important;}
+.global-search-panel .global-search-icon{background:var(--v-surface-raised)!important;border-color:var(--v-line-soft)!important;}
+.global-search-panel button:hover{background:var(--v-surface-hover)!important;}
+.global-search-panel strong{white-space:normal;overflow-wrap:anywhere;}
+.global-search-panel{box-sizing:border-box;}
+.home-newsroom-side{align-content:start!important;background:transparent!important;}
+.home-newsroom-stream a:first-child{background:var(--v-bg-soft);padding:14px!important;border-radius:10px;margin:8px 0 2px;}
+.home-newsroom-stream a:first-child>span:nth-child(2) small{font-weight:650;font-size:16px!important;}
+.home-club-list strong{font-size:12px!important;white-space:normal!important;}
+.weekly-matches{background:var(--v-surface);border:1px solid var(--v-line-soft);border-radius:16px;padding:20px;min-width:0;}
+.weekly-matches>header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;}
+.weekly-matches h2{font-size:24px;letter-spacing:-.04em;margin:4px 0;color:var(--v-text);}
+.weekly-matches header p:not(.eyebrow),.weekly-matches>p{font-size:13px;color:var(--v-text-muted);margin:5px 0;}
+.weekly-matches a{color:#b7d0ff;text-decoration:none;font-size:13px;}
+.weekly-match-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;}
+.weekly-match{display:grid;gap:10px;min-width:0;padding:14px;border:1px solid var(--v-line-soft);border-radius:11px;background:var(--v-bg-soft);text-align:center;}
+.weekly-match:hover{border-color:var(--news-accent);}
+.weekly-match.featured{grid-column:1/-1;padding:20px;background:linear-gradient(125deg,#172a43,#151b25 70%);border-color:#496993;}
+.weekly-match-meta{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:11px;color:var(--v-text-muted);}
+.weekly-match-meta>span:last-child{color:#b7d0ff;}
+.weekly-match-teams{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;}
+.weekly-club{display:grid;justify-items:center;gap:8px;min-width:0;color:var(--v-text);}
+.weekly-club strong{font-size:13px;overflow-wrap:anywhere;line-height:1.4;}
+.weekly-crest{display:grid;place-items:center;position:relative;width:40px;height:40px;border-radius:50%;background:var(--v-surface-raised);overflow:hidden;}
+.weekly-crest img{position:absolute;inset:4px;width:calc(100% - 8px);height:calc(100% - 8px);object-fit:contain;}
+.weekly-match.featured .weekly-crest{width:72px;height:72px;}
+.weekly-match.featured .weekly-club strong{font-size:17px;}
+.weekly-kickoff{font-size:14px;font-weight:750;color:var(--v-text-muted);}
+.weekly-match time{font-size:14px;font-weight:650;color:var(--v-text);font-variant-numeric:tabular-nums;}
+.weekly-match small{font-size:11px;color:#b7d0ff;}
+@media(max-width:760px){.app-main.container{margin-left:0!important;}.player-api-filters,.transfer-api-filters{grid-template-columns:minmax(0,1fr);}.weekly-match-grid{grid-template-columns:minmax(0,1fr);}.weekly-matches{padding:14px;}.weekly-matches h2{font-size:20px;}.weekly-match.featured{padding:14px;}.weekly-match.featured .weekly-crest{width:54px;height:54px;}.weekly-match.featured .weekly-club strong{font-size:14px;}.app-header .global-search-box input{font-size:16px!important;}.global-search-panel{position:fixed!important;top:64px!important;left:8px!important;right:8px!important;width:auto!important;max-height:65dvh;}}
