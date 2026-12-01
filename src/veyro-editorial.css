@@ -122,3 +122,5 @@ html[data-veyro-text="large"] .journal-feed .post-content {font-size:17px!import
 html[data-veyro-text="large"] .post-copy h2,
 html[data-veyro-text="large"] .post-detail-head h1 {font-size:22px!important;}
 html[data-veyro-motion="true"] .app-shell *,html[data-veyro-motion="true"] .app-shell *::before,html[data-veyro-motion="true"] .app-shell *::after {scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important;}
+
+.home-grid.home-grid-single {grid-template-columns:minmax(0,1fr)!important;}
