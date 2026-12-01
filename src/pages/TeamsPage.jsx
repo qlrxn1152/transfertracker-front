@@ -1,3 +1,4 @@
+import EntityMedia from '../components/EntityMedia';
 import { fixtureTeamMeta } from '../utils/fixtureTeam.js';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -365,19 +366,7 @@ export default function TeamsPage({ teams, error, sample, onPlayerOpen }) {
                         navigate(`/teams/${item.teamId}`)
                       }
                     >
-                      <span className="club-logo">
-                        {teamDisplayName(item).slice(0, 1)}
-
-                        {picture && (
-                          <img
-                            className="club-emblem"
-                            src={picture}
-                            alt=""
-                            loading="lazy"
-                            referrerPolicy="no-referrer"
-                          />
-                        )}
-                      </span>
+                      <EntityMedia className="club-logo" imageClassName="club-emblem" url={picture} name={teamDisplayName(item)} />
 
                       <small>
                         {item.leagueName || item.leagueCode || '클럽 상세 보기'}
