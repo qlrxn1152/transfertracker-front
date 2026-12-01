@@ -551,3 +551,43 @@ html[data-veyro-text="large"] .team-detail-view .team-news-feed .post-content{fo
 .home-newsroom-grid{align-items:start!important;}
 .home-newsroom-personal>span{color:var(--news-accent)!important;}
 @media(max-width:600px){.home-recent-items>div:not(.home-panel-head){grid-template-columns:minmax(0,1fr)!important;}.home-recent-items .home-panel-head{flex-wrap:wrap;}}
+
+
+/* Dark theme interaction states: prevent legacy light hover surfaces.
+   Keep selected, disabled and semantic status styles intact. */
+@media (hover:hover) {
+  :is(.app-main,.app-header,.app-sidebar,.player-detail-dialog,.client-preferences-dialog,.global-search-panel) :is(a,button,[role="button"],summary):not(:disabled):not([aria-disabled="true"]):not(.active):not(.selected):not([aria-pressed="true"]):hover {
+    background-color:var(--v-surface-hover)!important;
+    background-image:none!important;
+    color:var(--v-text)!important;
+  }
+  :is(.app-main,.app-header,.app-sidebar,.player-detail-dialog,.client-preferences-dialog,.global-search-panel) :is(a,button,[role="button"],summary):not(:disabled):not([aria-disabled="true"]):hover :is(strong,h2,h3,h4) {
+    color:var(--v-text)!important;
+  }
+  :is(.app-main,.player-detail-dialog,.global-search-panel) :is(a,button,[role="button"]):not(:disabled):hover :is(small,time) {
+    color:var(--v-text-muted)!important;
+  }
+  .transfer-market-view .transfer-market-team-link:hover,
+  .transfer-market-view .transfer-market-open:hover,
+  .app-main .team-post-link:hover,
+  .app-main .home-club-list a:hover,
+  .app-main .home-newsroom-stream a:hover,
+  .app-main .home-recent-items a:hover,
+  .app-main .account-picker-results button:hover,
+  .app-main .fixture-row:hover,
+  .global-search-panel button:hover {
+    background:var(--v-surface-hover)!important;
+    border-color:var(--v-line-strong)!important;
+    color:var(--v-text)!important;
+  }
+  .app-main :is(.filter,.compact-filter,.league-filter):not(.active):not(.selected):hover,
+  .app-main .pagination button:not(:disabled):hover {
+    background:var(--v-surface-hover)!important;
+    border-color:var(--news-accent)!important;
+    color:#b7d0ff!important;
+  }
+}
+:is(.app-main,.app-header,.app-sidebar,.player-detail-dialog,.client-preferences-dialog,.global-search-panel) :is(button,a,input,select,textarea,summary):focus-visible {
+  outline:2px solid var(--news-accent)!important;
+  outline-offset:2px;
+}
