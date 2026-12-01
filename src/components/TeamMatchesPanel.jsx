@@ -1,3 +1,4 @@
+import { fixtureTeamMeta } from '../utils/fixtureTeam.js';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getTeamRecentFixtures, getTeamUpcomingFixtures } from '../api/client';
@@ -30,9 +31,7 @@ function status(fixture) {
 }
 
 function TeamMark({ team, directory }) {
-  const match = directory.find(item => String(item.teamId) === String(team?.teamId));
-  const name = team?.teamName || teamDisplayName(match);
-  const logo = logoUrl(match?.logoUrl);
+  const { name, logo } = fixtureTeamMeta(team, directory);
   return <span className="team-match-mark">{logo ? <img src={logo} alt="" referrerPolicy="no-referrer" /> : name.slice(0, 1)}</span>;
 }
 
@@ -42,9 +41,9 @@ function MatchLine({ fixture, directory, teamId }) {
   const isHome = String(home.teamId) === String(teamId);
   return <Link className="team-match-line" to={`/fixtures/${fixture.fixtureId}`}>
     <time>{day(fixture.kickoffAt)}</time>
-    <span className="team-match-club home"><TeamMark team={home} directory={directory} /><strong>{home.teamName || '홈팀'}</strong></span>
+    <span className="team-match-club home"><TeamMark team={home} directory={directory} /><strong>{fixtureTeamMeta(home, directory).name}</strong></span>
     <span className="team-match-score"><b>{score(fixture)}</b><small className={LIVE.has(fixture.status) ? 'live' : ''}>{status(fixture)}</small></span>
-    <span className="team-match-club away"><strong>{away.teamName || '원정팀'}</strong><TeamMark team={away} directory={directory} /></span>
+    <span className="team-match-club away"><strong>{fixtureTeamMeta(away, directory).name}</strong><TeamMark team={away} directory={directory} /></span>
     {FINISHED.has(fixture.status) && fixture.homeScore != null && fixture.awayScore != null && <em className={`team-match-result ${(isHome ? fixture.homeScore : fixture.awayScore) > (isHome ? fixture.awayScore : fixture.homeScore) ? 'win' : (isHome ? fixture.homeScore : fixture.awayScore) === (isHome ? fixture.awayScore : fixture.homeScore) ? 'draw' : 'lose'}`}>{(isHome ? fixture.homeScore : fixture.awayScore) > (isHome ? fixture.awayScore : fixture.homeScore) ? '승' : (isHome ? fixture.homeScore : fixture.awayScore) === (isHome ? fixture.awayScore : fixture.homeScore) ? '무' : '패'}</em>}
   </Link>;
 }
