@@ -4,16 +4,15 @@ import { getTeamDetail, getTransfers } from '../api/client';
 import TeamMatchesPanel from '../components/TeamMatchesPanel';
 import TeamNotificationCard from '../components/TeamNotificationCard';
 import ContentActions from '../components/ContentActions';
+import PostCard from '../components/PostCard';
 import { rememberRecent } from '../utils/clientStore';
 import { demo } from '../demo';
 import { POST_SOURCES, SUPPORTED_POST_LEAGUES } from '../constants';
 import {
   displayDate,
-  formatPostDate,
   leagueName,
   logoUrl,
   photoUrl,
-  postTransferFlag,
   teamDisplayName,
   teamLeague,
   typeLabel
@@ -28,40 +27,6 @@ function getPostSource(post) {
   return POST_SOURCES.find(source => source.code === (post.source || post.journalist));
 }
 
-function getPostText(post) {
-  return post.content?.trim()
-    || '내용이 없습니다.';
-}
-
-function postOriginalUrl(post, sample) {
-  const source = getPostSource(post);
-  const externalId = String(post.externalPostId || '');
-
-  if (sample || !source || !/^\d{1,30}$/.test(externalId)) return null;
-  return `https://x.com/${source.handle}/status/${externalId}`;
-}
-
-function postImageUrl(value) {
-  if (typeof value !== 'string' || !value.trim()) return null;
-
-  try {
-    const url = new URL(value);
-    return url.protocol === 'https:' ? url.toString() : null;
-  } catch {
-    return null;
-  }
-}
-
-function postPhotoUrl(post) {
-  const value = post?.photoUrl
-    ?? post?.mediaUrl
-    ?? post?.imageUrl
-    ?? post?.image?.url
-    ?? post?.media?.url;
-
-  return postImageUrl(value);
-}
-
 function postTimestamp(post) {
   const value = post?.postCreatedAt
     ?? post?.contentCreatedAt
@@ -74,24 +39,6 @@ function postTimestamp(post) {
   // 날짜가 누락된 오래된 데이터끼리는 신규 PK를 우선 보여준다.
   const postId = Number(post?.postId);
   return Number.isFinite(postId) ? postId : 0;
-}
-
-function TeamPostImage({ post, alt, className, fallback }) {
-  const [failed, setFailed] = useState(false);
-  const image = postPhotoUrl(post);
-
-  if (!image || failed) return fallback;
-
-  return (
-    <img
-      className={className}
-      src={image}
-      alt={alt}
-      loading="lazy"
-      referrerPolicy="no-referrer"
-      onError={() => setFailed(true)}
-    />
-  );
 }
 
 function positionOf(player) {
@@ -118,99 +65,6 @@ function resolveTeamName(name, ko, teams) {
   if (ko) return ko;
   const found = teams.find(team => team.teamName === name);
   return found ? teamDisplayName(found) : (name || '—');
-}
-
-function FeaturedPost({ post, sample, index, team }) {
-  const source = getPostSource(post);
-  const original = postOriginalUrl(post, sample);
-
-  return (
-    <article className={`team-news-feature ${index === 1 ? 'secondary' : ''}`}>
-      <div className="team-news-feature-bg" aria-hidden="true">
-        <TeamPostImage
-          post={post}
-          alt=""
-          className="team-news-feature-image"
-          fallback={
-            <div className="team-news-fallback">
-              <span className="team-news-fallback-emblem">{teamDisplayName(team).slice(0, 1)}</span>
-              <span className="team-news-fallback-grid" aria-hidden="true" />
-              <strong>{source?.initials || 'TT'}</strong>
-              <small>{teamDisplayName(team)} · TRANSFER DESK</small>
-            </div>
-          }
-        />
-      </div>
-
-      <div className="team-news-feature-overlay">
-        <div className="team-news-feature-meta">
-          <span className="team-news-chip">
-            {postTransferFlag(post) === false ? '일반 소식' : '이적 소식'}
-          </span>
-          <time>{formatPostDate(post.postCreatedAt)}</time>
-        </div>
-
-        <div className="team-news-feature-copy">
-          <div className="team-news-author">
-            <span>{source?.name || 'TransferTracker'}</span>
-            {source?.handle && <small>@{source.handle}</small>}
-          </div>
-
-          <h3>{getPostText(post)}</h3>
-
-          <div className="team-news-feature-foot">
-            {post.playerName && <span>선수 · {post.playerName}</span>}
-            {original && (
-              <a href={original} target="_blank" rel="noopener noreferrer">
-                원문 보기 ↗
-              </a>
-            )}
-          </div>
-        </div>
-      </div>
-    </article>
-  );
-}
-
-function NewsRow({ post, sample }) {
-  const source = getPostSource(post);
-  const original = postOriginalUrl(post, sample);
-
-  return (
-    <article className="team-news-row">
-      <div className="team-news-row-source" aria-hidden="true">
-        <TeamPostImage
-          post={post}
-          alt=""
-          className="team-news-row-image"
-          fallback={source?.initials || 'TT'}
-        />
-      </div>
-
-      <div className="team-news-row-copy">
-        <div className="team-news-row-meta">
-          <strong>{source?.name || 'TransferTracker'}</strong>
-          <time>{formatPostDate(post.postCreatedAt)}</time>
-          {postTransferFlag(post) !== false && <span>이적 소식</span>}
-          {post.playerName && <span className="team-news-row-player">선수 · {post.playerName}</span>}
-        </div>
-
-        <p>{getPostText(post)}</p>
-      </div>
-
-      {original && (
-        <a
-          className="team-news-row-link"
-          href={original}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="X 원문 보기"
-        >
-          ↗
-        </a>
-      )}
-    </article>
-  );
 }
 
 function TeamTransferRow({ move, direction, teams, currentTeamName, onPlayerOpen }) {
@@ -254,6 +108,9 @@ export default function TeamDetailPage({ sample, teams, session, onSelectTeamPos
   const id = Number(teamId);
   const [state, setState] = useState({ loading: true, error: '', data: null });
   const [activeTab, setActiveTab] = useState('overview');
+  const [rosterQuery, setRosterQuery] = useState('');
+
+  useEffect(() => { setRosterQuery(''); setActiveTab('overview'); }, [id]);
 
   useEffect(() => {
     if (!Number.isSafeInteger(id) || id < 1) {
@@ -412,17 +269,17 @@ export default function TeamDetailPage({ sample, teams, session, onSelectTeamPos
     ? team.teamPlayerCount
     : roster.length;
 
-  const featured = news.slice(0, 2);
-  const latest = news.slice(2, 8);
+  const latest = news.slice(0, 8);
+  const visibleRoster = roster.filter(player => String(player.playerName || '').toLocaleLowerCase().includes(rosterQuery.trim().toLocaleLowerCase()));
 
   const groupedPlayers = POSITION_ORDER
     .map(position => ({
       position,
-      players: roster.filter(player => positionOf(player) === position)
+      players: visibleRoster.filter(player => positionOf(player) === position)
     }))
     .filter(group => group.players.length);
 
-  const unknownPlayers = roster.filter(player => !positionOf(player));
+  const unknownPlayers = visibleRoster.filter(player => !positionOf(player));
 
   return (
     <section className="view team-detail-view">
@@ -455,33 +312,32 @@ export default function TeamDetailPage({ sample, teams, session, onSelectTeamPos
           </div>
         </div>
 
-        <div className="team-detail-hero-stat">
-          <strong>{transfers.length.toLocaleString()}</strong>
-          <span>최근 관련 이적</span>
+        <div className="team-detail-hero-stats" aria-label="불러온 구단 데이터">
+          <div><strong>{transfers.length.toLocaleString()}</strong><span>최근 이적</span></div>
+          <div><strong>{news.length.toLocaleString()}</strong><span>최근 소식</span></div>
+          <div><strong>{count.toLocaleString()}</strong><span>선수단</span></div>
+        </div>
+        <div className="team-detail-hero-actions">
+          {!sample && <TeamNotificationCard team={team} session={session} />}
+          <div className="team-detail-quick-actions">
+            <ContentActions compact item={{
+              key: `team:${team.teamId}`, type: 'team',
+              title: `${teamDisplayName(team)} 팀 상세`,
+              summary: `${leagueName(league)} · 선수 ${roster.length}명 · 관련 이적 ${transfers.length}건`,
+              path: `/teams/${team.teamId}`
+            }} />
+          </div>
         </div>
       </header>
 
-      {!sample && <TeamNotificationCard team={team} session={session} />}
-
-      <div className="team-detail-quick-actions">
-        <ContentActions
-          compact
-          item={{
-            key: `team:${team.teamId}`,
-            type: 'team',
-            title: `${teamDisplayName(team)} 팀 상세`,
-            summary: `${leagueName(league)} · 선수 ${roster.length}명 · 관련 이적 ${transfers.length}건`,
-            path: `/teams/${team.teamId}`
-          }}
-        />
-      </div>
-
       <nav className="team-detail-tabs" aria-label="팀 상세 바로가기">
-        <button className={activeTab === 'overview' ? 'active' : ''} type="button" onClick={() => selectTab('overview', 'team-overview')}>개요</button>
-        <button className={activeTab === 'transfers' ? 'active' : ''} type="button" onClick={() => selectTab('transfers', 'team-transfers')}>이적 <span>{transfers.length}</span></button>
-        <button className={activeTab === 'news' ? 'active' : ''} type="button" onClick={() => selectTab('news', 'team-news')}>소식 <span>{news.length}</span></button>
-        <button className={activeTab === 'squad' ? 'active' : ''} type="button" onClick={() => selectTab('squad', 'team-squad')}>선수단 <span>{roster.length}</span></button>
+        <button className={activeTab === 'overview' ? 'active' : ''} aria-pressed={activeTab === 'overview'} type="button" onClick={() => selectTab('overview', 'team-overview')}>개요</button>
+        <button className={activeTab === 'transfers' ? 'active' : ''} aria-pressed={activeTab === 'transfers'} type="button" onClick={() => selectTab('transfers', 'team-transfers')}>이적 <span>{transfers.length}</span></button>
+        <button className={activeTab === 'news' ? 'active' : ''} aria-pressed={activeTab === 'news'} type="button" onClick={() => selectTab('news', 'team-news')}>소식 <span>{news.length}</span></button>
+        <button className={activeTab === 'squad' ? 'active' : ''} aria-pressed={activeTab === 'squad'} type="button" onClick={() => selectTab('squad', 'team-squad')}>선수단 <span>{roster.length}</span></button>
       </nav>
+
+      {!sample && <TeamMatchesPanel teamId={team.teamId} teams={teams} />}
 
       <section className="team-transfer-section" id="team-transfers">
         <div className="team-transfer-head">
@@ -547,15 +403,13 @@ export default function TeamDetailPage({ sample, teams, session, onSelectTeamPos
         )}
       </section>
 
-      {!sample && <TeamMatchesPanel teamId={team.teamId} teams={teams} />}
-
       <div className="team-detail-layout">
         <main className="team-detail-main">
           <section className="team-news-section" id="team-news">
             <div className="team-detail-section-head">
               <div>
                 <p className="eyebrow">TRANSFER JOURNAL</p>
-                <h2>주요 이적 소식</h2>
+                <h2>최신 구단 소식</h2>
                 <p>{teamDisplayName(team)}에 연결된 최신 기자 소식입니다.</p>
               </div>
 
@@ -570,41 +424,19 @@ export default function TeamDetailPage({ sample, teams, session, onSelectTeamPos
               )}
             </div>
 
-            {featured.length ? (
-              <div className={`team-news-feature-grid ${featured.length === 1 ? 'single' : ''}`}>
-                {featured.map((post, index) => (
-                  <FeaturedPost
-                    key={post.postId ?? post.externalPostId ?? index}
-                    post={post}
-                    sample={sample}
-                    index={index}
-                    team={team}
-                  />
-                ))}
-              </div>
-            ) : (
-              <div className="team-detail-empty">
-                이 클럽에 연결된 이적 소식이 아직 없습니다.
-              </div>
-            )}
-
-            {!!latest.length && (
-              <>
-                <div className="team-news-list-title">
-                  <h3>최신 소식</h3>
-                  <span>{Math.min(news.length, 8)}건 표시</span>
-                </div>
-
-                <div className="team-news-list">
+            {latest.length ? (
+              <div className="journal-page team-news-feed">
+                <div className="journal-feed">
                   {latest.map((post, index) => (
-                    <NewsRow
-                      key={post.postId ?? post.externalPostId ?? index}
-                      post={post}
-                      sample={sample}
-                    />
+                    <PostCard key={post.postId ?? post.externalPostId ?? index}
+                      post={{ ...post, postCreatedAt: post.postCreatedAt ?? post.contentCreatedAt ?? post.createdAt ?? post.publishedAt }}
+                      sourceProfile={getPostSource(post)} sample={sample} onPlayerOpen={onPlayerOpen} />
                   ))}
                 </div>
-              </>
+                <p className="team-news-count">최근 {latest.length}건 표시</p>
+              </div>
+            ) : (
+              <div className="team-detail-empty">이 클럽에 연결된 소식이 아직 없습니다.</div>
             )}
           </section>
         </main>
@@ -619,7 +451,8 @@ export default function TeamDetailPage({ sample, teams, session, onSelectTeamPos
               <strong>{roster.length}</strong>
             </div>
 
-            {roster.length ? (
+            <label className="team-roster-search"><span>선수 검색</span><input type="search" value={rosterQuery} onChange={event => setRosterQuery(event.target.value)} placeholder="선수 이름 검색" /></label>
+            {visibleRoster.length ? (
               <div className="team-roster-content">
                 {groupedPlayers.map(group => (
                   <div className="team-roster-group" key={group.position}>
@@ -644,7 +477,7 @@ export default function TeamDetailPage({ sample, teams, session, onSelectTeamPos
 
                         <div>
                           <strong>{player.playerName}</strong>
-                          <small>PLAYER #{player.playerId}</small>
+                          
                         </div>
                       </button>
                     ))}
@@ -674,7 +507,7 @@ export default function TeamDetailPage({ sample, teams, session, onSelectTeamPos
 
                         <div>
                           <strong>{player.playerName}</strong>
-                          <small>PLAYER #{player.playerId}</small>
+                          
                         </div>
                       </button>
                     ))}
@@ -683,7 +516,7 @@ export default function TeamDetailPage({ sample, teams, session, onSelectTeamPos
               </div>
             ) : (
               <div className="team-detail-empty compact">
-                아직 등록된 소속 선수가 없습니다.
+                {roster.length ? "검색 결과가 없습니다." : "아직 등록된 소속 선수가 없습니다."}
               </div>
             )}
           </section>
