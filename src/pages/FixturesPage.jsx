@@ -1,3 +1,4 @@
+import { fixtureTeamMeta } from '../utils/fixtureTeam.js';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { getFixture, getFixturePlayerStatistics, getFixtureStatistics, getFixtures, getLeagueStandings } from '../api/client';
@@ -58,13 +59,7 @@ function leagueLabel(code) {
   return LEAGUES.find(([value]) => value === code)?.[1] || code || '기타 대회';
 }
 
-function teamMeta(team, teams) {
-  const registered = teams.find(value => String(value.teamId) === String(team?.teamId));
-  return {
-    name: team?.teamName || teamDisplayName(registered) || '팀 정보 없음',
-    logo: logoUrl(team?.logoUrl) || logoUrl(registered?.logoUrl)
-  };
-}
+const teamMeta = fixtureTeamMeta;
 
 function TeamBadge({ team, teams, side, large = false }) {
   const data = teamMeta(team, teams);
