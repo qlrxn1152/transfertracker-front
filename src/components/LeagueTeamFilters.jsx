@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { CORE_SERVER_LEAGUE_CODES, LEAGUE_GROUPS, OTHER_LEAGUE_CODE } from '../constants';
 import { teamDisplayName, teamLeague } from '../utils';
 
@@ -18,6 +19,9 @@ export default function LeagueTeamFilters({
   );
   const supportsCoreView = ['players', 'transfers'].includes(prefix);
   const isCorePlayerView = supportsCoreView && leagueCode === 'CORE';
+  const [expanded, setExpanded] = useState(null);
+  const activeGroup = groups.find(group => group.leagues.some(([code]) => code === leagueCode))?.code || 'CORE';
+  const visibleGroup = expanded ?? activeGroup;
   const candidates = [...teams]
     .filter(team => !leagueCode || (isCorePlayerView ? CORE_SERVER_LEAGUE_CODES.has(teamLeague(team)) : teamLeague(team) === leagueCode))
     .sort((a, b) => teamDisplayName(a).localeCompare(teamDisplayName(b), 'ko'));
@@ -44,16 +48,16 @@ export default function LeagueTeamFilters({
             주요 리그
           </button>}
 
-          {groups.map(group => (
-            <div className="compact-filter-group" key={group.code}>
-              <span>{group.name}</span>
+          {groups.map(group => <button key={group.code} type="button" className="compact-filter league-group-toggle" aria-expanded={visibleGroup === group.code} onClick={() => setExpanded(visibleGroup === group.code ? '' : group.code)}>{group.name} {visibleGroup === group.code ? '−' : '+'}</button>)}
+          {groups.filter(group => group.code === visibleGroup).map(group => (
+            <div className="compact-filter-group league-group-options" key={group.code}>
               {group.leagues.map(([code, name]) => (
                 <button
                   key={code}
                   type="button"
                   className={`compact-filter ${leagueCode === code ? 'selected' : ''}`}
                   aria-pressed={leagueCode === code}
-                  onClick={() => onLeagueChange(code)}
+                  onClick={() => { setExpanded(group.code); onLeagueChange(code); }}
                 >
                   {name}
                 </button>
