@@ -591,3 +591,21 @@ html[data-veyro-text="large"] .team-detail-view .team-news-feed .post-content{fo
   outline:2px solid var(--news-accent)!important;
   outline-offset:2px;
 }
+
+
+/* More menu is portaled to body; scope its interaction states explicitly. */
+.app-menu.app-menu-dialog{padding:16px!important;border-color:var(--v-line-soft)!important;scrollbar-color:var(--v-line-strong) var(--v-surface);color-scheme:dark;}
+.app-menu-dialog .app-menu-head{align-items:center;margin-bottom:14px;}
+.app-menu-dialog .app-menu-head h2{font-size:22px;}
+.app-menu-dialog .app-menu-label{font-size:12px!important;letter-spacing:.03em;color:var(--v-text-muted)!important;}
+.app-menu-dialog .app-menu-shortcuts{gap:7px;}
+.app-menu-dialog .app-menu-shortcuts a{min-height:64px;box-sizing:border-box;padding:8px 4px!important;gap:6px;border-radius:10px;font-size:12px!important;line-height:1.4;word-break:keep-all;background:var(--v-bg-soft)!important;}
+.app-menu-dialog .app-menu-shortcuts b,.app-menu-dialog .app-menu-row>span{background:#223650!important;color:#9dbfff!important;border:1px solid #344c70;box-sizing:border-box;}
+.app-menu-dialog .app-menu-shortcuts b{width:30px;height:30px;border-radius:8px;font-size:16px;}
+.app-menu-dialog .app-menu-section{margin-top:14px;padding-top:14px;border-color:var(--v-line-soft)!important;}
+.app-menu-dialog .app-menu-row{border-color:var(--v-line-soft)!important;font-size:13px;padding:8px 5px;grid-template-columns:30px minmax(0,1fr) auto;}
+.app-menu-dialog .app-menu-row>span{width:28px;height:28px;}
+.app-menu-dialog .app-menu-shortcuts a[aria-current="page"]{background:#223650!important;border-color:#496993!important;color:#c9daff!important;}
+.app-menu-dialog :is(a,button):focus-visible{outline:2px solid var(--news-accent)!important;outline-offset:2px;}
+@media(hover:hover){.app-menu-dialog :is(.app-menu-shortcuts a,.app-menu-row,.app-menu-head button):hover{background:var(--v-surface-hover)!important;color:var(--v-text)!important;border-color:var(--v-line-strong)!important;}.app-menu-dialog .app-menu-shortcuts a[aria-current="page"]:hover{background:#2b4262!important;}}
+@media(max-width:360px){.app-menu.app-menu-dialog{padding:12px!important;}.app-menu-dialog .app-menu-shortcuts a{font-size:11px!important;}}
