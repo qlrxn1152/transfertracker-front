@@ -200,6 +200,7 @@ export default function TeamDetailPage({ sample, teams, session, onSelectTeamPos
         key: `team:${team.teamId}`,
         type: 'team',
         title: teamDisplayName(team),
+        imageUrl: logoUrl(team.logoUrl),
         path: `/teams/${team.teamId}`
       });
     } catch {
