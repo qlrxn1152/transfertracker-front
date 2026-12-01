@@ -145,7 +145,7 @@
 .home-empty{padding:26px 0;color:#919e95;font-size:11px;text-align:center}
 .home-club-list{display:grid;grid-template-columns:repeat(8,1fr);gap:10px}
 .home-club-list a{display:grid;justify-items:center;gap:8px;padding:14px 6px;border:1px solid #edf1ee;border-radius:11px;color:#3a473f;text-decoration:none}
-.home-club-list a:hover{border-color:#cfdad3;background:#fafcfa}
+.home-club-list a:hover{border-color:var(--v-line-strong,#344154);background:var(--v-surface-hover,#202b3a)}
 .home-club-list span{position:relative;width:43px;height:43px;display:grid;place-items:center;overflow:hidden;border-radius:50%;background:#f0f4f1;color:#65746a;font-weight:900}
 .home-club-list img{position:absolute;inset:5px;width:calc(100% - 10px);height:calc(100% - 10px);object-fit:contain}
 .home-club-list strong{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:9px}
