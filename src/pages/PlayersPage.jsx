@@ -210,7 +210,7 @@ export default function PlayersPage({ sample, teams, refreshKey, onPlayerOpen })
                 </div>
 
                 <div className="players-card-copy">
-                  <small>선수 프로필</small>
+                  
                   <h3>{item.playerName}</h3>
 
                   <div className="players-team">
