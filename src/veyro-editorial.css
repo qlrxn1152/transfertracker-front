@@ -486,3 +486,25 @@ html[data-veyro-text="large"] .team-detail-view .team-news-feed .post-content{fo
 .team-group-options:empty{display:none;}
 .team-directory-filters .league-filter{min-width:0;white-space:normal;}
 @media(max-width:600px){.team-group-options .league-filter{flex:1 1 120px;}.team-directory-filters .team-group-toggle{flex:1 1 100px;}}
+
+
+/* Shared media treatment. Preserve source artwork; soften bright photo backgrounds. */
+:root{--media-plate:#202b39;--media-edge:#344152;--media-muted:#a5b1c2;}
+:is(.players-photo,.player-detail-photo,.transfer-subject-portrait,.transfer-story-avatar,.player-ranking-photo,.team-league-ranking-photo,.team-transfer-player,.roster-avatar,.fixture-player-avatar){
+ background:var(--media-plate)!important;border:1px solid var(--media-edge)!important;border-radius:12px!important;overflow:hidden;color:var(--media-muted)!important;box-shadow:none!important;
+}
+:is(.players-photo,.player-detail-photo,.transfer-subject-portrait,.transfer-story-avatar,.player-ranking-photo,.team-league-ranking-photo,.team-transfer-player,.roster-avatar,.fixture-player-avatar) img{
+ object-fit:cover!important;object-position:center!important;filter:brightness(.84) contrast(.96)!important;
+}
+:is(.club-logo,.team-detail-logo,.team-page-emblem,.players-team>span,.transfer-subject-logo,.transfer-story-club-logo,.player-detail-club-logo,.player-detail-history-club>span,.team-match-mark,.fixture-team-logo,.weekly-crest){
+ background:var(--media-plate)!important;border:1px solid var(--media-edge)!important;box-shadow:none!important;color:var(--media-muted)!important;overflow:hidden;
+}
+:is(.club-logo,.team-detail-logo,.team-page-emblem,.players-team>span,.transfer-subject-logo,.transfer-story-club-logo,.player-detail-club-logo,.player-detail-history-club>span,.team-match-mark,.fixture-team-logo,.weekly-crest) img{
+ object-fit:contain!important;filter:none!important;background:transparent!important;
+}
+.team-card .club-logo{width:52px!important;height:52px!important;border-radius:12px!important;display:grid;place-items:center;position:relative;}
+.team-card .club-logo .club-emblem{width:76%!important;height:76%!important;object-fit:contain!important;background:transparent!important;border-radius:0!important;padding:0!important;}
+.team-card .arr{color:var(--news-accent)!important;}
+.player-detail-dialog .player-detail-photo{border-radius:14px!important;}
+/* Keep photo contrast readable, with no destructive blend modes or background removal. */
+@media(max-width:760px){.team-card .club-logo{width:44px!important;height:44px!important;}.player-detail-dialog .player-detail-photo{border-radius:10px!important;}}
