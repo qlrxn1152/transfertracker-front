@@ -148,19 +148,25 @@ html[data-veyro-motion="true"] .app-shell *,html[data-veyro-motion="true"] .app-
   border:1px solid var(--v-line-soft)!important;
   border-radius:14px!important;
   box-shadow:none!important;
-  padding:18px 20px!important;
+  padding:16px!important;
   min-width:0;
 }
 .journal-page .journal-feed .post-card:hover{border-color:var(--v-line-strong)!important;background:#18202c!important}
 .journal-page .journal-feed .post-card:focus-visible{outline:2px solid var(--news-accent);outline-offset:3px}
-.post-card.news-tone-transfer{--card-accent:var(--news-accent)}
-.post-card.news-tone-official{--card-accent:#86d9a5}
-.post-card.news-tone-contract{--card-accent:#ebc87b}
-.post-card.news-tone-general{--card-accent:var(--v-text-muted)}
+.news-tone-transfer{--card-accent:var(--news-accent)}
+.news-tone-interest{--card-accent:#92a8c5}
+.news-tone-negotiating{--card-accent:#79a6ff}
+.news-tone-bid{--card-accent:#b49af5}
+.news-tone-agreement{--card-accent:#f2c46d}
+.news-tone-official{--card-accent:#86d9a5}
+.news-tone-contract{--card-accent:#5dd4cb}
+.news-tone-general{--card-accent:var(--v-text-muted)}
 .journal-page .journal-feed .post-card .post-status{
   background:transparent!important;color:var(--card-accent,var(--news-accent))!important;
-  border:0!important;padding:0!important;font-size:12px!important;letter-spacing:.025em;
+  border:0!important;padding:0!important;font-size:12px!important;letter-spacing:.025em;display:inline-flex;align-items:center;gap:6px;
 }
+.journal-page .journal-feed .post-card .post-status::before,
+.post-card .post-subject-stage::before{content:"";display:inline-block;width:7px;height:7px;flex:none;border-radius:50%;background:var(--card-accent,var(--news-accent));}
 .post-card .post-card-head{flex-wrap:nowrap!important;gap:8px!important;min-height:32px}
 .post-card .post-card-head time{width:auto!important;align-self:center;margin:0 0 0 auto!important;font-size:12px!important;white-space:normal;text-align:right}
 .post-card .post-read-badge{width:12px!important;height:12px!important;border:0!important;background:transparent!important;flex:none}
@@ -173,18 +179,18 @@ html[data-veyro-motion="true"] .app-shell *,html[data-veyro-motion="true"] .app-
 .post-card .post-subjects.is-multiple{grid-template-columns:repeat(2,minmax(0,1fr))}
 .post-card .post-subject-item{min-width:0}
 .post-card .post-subjects.is-multiple .post-subject-item{background:var(--v-surface-raised);border:1px solid var(--v-line-soft);border-radius:10px;padding:10px}
-.post-card .post-subject-stage{display:block;color:var(--card-accent,var(--news-accent));font-size:11px;margin-bottom:6px}
+.post-card .post-subject-stage{display:flex;align-items:center;gap:6px;color:var(--card-accent,var(--news-accent));font-size:11px;margin-bottom:6px}
 .post-card.transfer-news-card .post-subjects .transfer-subject{padding:0;gap:14px;align-items:center}
 .post-card.transfer-news-card .post-subjects .transfer-subject-portrait{
-  flex:0 0 76px;width:76px;height:88px;border-radius:10px;
+  flex:0 0 72px;width:72px;height:80px;border-radius:10px;
   background:var(--v-surface-raised);border-color:var(--v-line-soft);color:var(--v-text-muted)
 }
-.post-card.transfer-news-card .post-subjects .transfer-subject-portrait img{object-fit:contain}
+.post-card.transfer-news-card .post-subjects .transfer-subject-portrait img{object-fit:cover;object-position:center}
 .post-card.transfer-news-card .post-subjects .transfer-subject-main{gap:7px;min-width:0}
 .post-card.transfer-news-card .post-subjects .transfer-subject-name{font-size:18px;line-height:1.35}
 .post-card.transfer-news-card .post-subjects .transfer-subject-route{
   display:flex;flex-wrap:wrap;align-items:center;gap:8px;
-  padding:9px 12px;background:var(--v-bg);border:1px solid var(--v-line-soft);border-radius:9px;
+  width:fit-content;max-width:100%;box-sizing:border-box;justify-self:start;padding:7px 10px;background:var(--v-bg);border:1px solid var(--v-line-soft);border-radius:9px;
 }
 .post-card .post-subjects .transfer-subject-arrow{color:var(--news-accent);font-size:17px}
 .post-card .post-subjects .transfer-subject-team{font-size:13px;color:var(--v-text);min-width:0}
@@ -196,8 +202,8 @@ html[data-veyro-motion="true"] .app-shell *,html[data-veyro-motion="true"] .app-
 .post-card.transfer-news-card .post-subjects.is-multiple .transfer-subject-route{padding:6px;gap:5px}
 .post-card .post-subjects.is-multiple .transfer-subject-logo{width:22px;height:22px;flex-basis:22px}
 .post-card .post-subjects.is-multiple .transfer-subject-team{font-size:12px}
-.journal-page .journal-feed .post-card .post-copy{padding-top:14px!important}
-.journal-page .journal-feed .post-card .post-copy h2{font-size:19px!important;line-height:1.5!important;font-weight:750;letter-spacing:-.025em;color:var(--v-text)!important}
+.journal-page .journal-feed .post-card .post-copy{padding-top:12px!important}
+.journal-page .journal-feed .post-card .post-copy h2{font-size:17px!important;line-height:1.6!important;font-weight:650;letter-spacing:-.025em;color:var(--v-text)!important}
 .journal-page .journal-feed .post-card .post-copy .post-content{font-size:15px!important;line-height:1.7!important;color:var(--v-text-muted)!important;margin:7px 0 0!important}
 .journal-page .journal-feed .post-card .post-card-foot{
   display:flex!important;align-items:center;flex-wrap:wrap;gap:9px!important;
@@ -211,7 +217,7 @@ html[data-veyro-text="large"] .journal-page .journal-feed .post-card .post-copy 
 @media(max-width:600px){
   .journal-page .journal-feed .post-card,.journal-page .journal-feed .post-card.is-read,.journal-page .journal-feed .post-card.is-unread{padding:14px!important}
   .post-card .post-subjects.is-multiple{grid-template-columns:minmax(0,1fr)}
-  .post-card.transfer-news-card .post-subjects .transfer-subject-portrait{width:64px;height:76px;flex-basis:64px}
+  .post-card.transfer-news-card .post-subjects .transfer-subject-portrait{width:64px;height:72px;flex-basis:64px}
   .post-card.transfer-news-card .post-subjects .transfer-subject{gap:10px}
   .post-card.transfer-news-card .post-subjects .transfer-subject-name{font-size:17px}
   .post-card.transfer-news-card .post-subjects .transfer-subject-route{padding:7px;gap:5px}
