@@ -1,3 +1,4 @@
+import { fixtureTeamMeta } from '../utils/fixtureTeam.js';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getFixtures, getLeagueStandings, getPlayer, getPlayerRankings, getPlayerSeasonStatistics } from '../api/client';
@@ -78,12 +79,7 @@ function LeagueUpcomingFixtures({ leagueCode, teams, onFixtureOpen }) {
   if (state.loading) return <p className="team-league-fixtures-empty">다가오는 경기를 불러오는 중입니다.</p>;
   if (!state.fixtures.length) return <p className="team-league-fixtures-empty">앞으로 2주 안에 등록된 경기가 없습니다.</p>;
 
-  const club = team => {
-    const found = teams.find(candidate => String(candidate?.teamId) === String(team?.teamId));
-    // 경기 목록 응답은 팀의 원문 이름만 포함한다. 전역 팀 목록에 있는
-    // 한글 표시명을 우선 사용해 목록과 상세 화면의 표기를 일치시킨다.
-    return { name: teamDisplayName(found) || team?.teamName || '팀 정보 없음', logo: logoUrl(found?.logoUrl) };
-  };
+  const club = team => fixtureTeamMeta(team, teams);
   return <ol className="team-league-fixtures">{state.fixtures.map(fixture => {
     const home = club(fixture.homeTeam);
     const away = club(fixture.awayTeam);
