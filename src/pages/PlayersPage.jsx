@@ -164,7 +164,7 @@ export default function PlayersPage({ sample, teams, refreshKey, onPlayerOpen })
         <div>
           <p className="eyebrow">PLAYER DIRECTORY</p>
           <h1>선수</h1>
-          <p>주요 리그 선수를 먼저 보고, 소속팀과 이적 기록으로 바로 이동하세요.</p>
+          <p>선수 이름과 소속팀으로 검색하고 이적 기록을 확인하세요.</p>
         </div>
         <strong>{visiblePlayers.length}<span>현재 페이지</span></strong>
       </header>
@@ -210,7 +210,7 @@ export default function PlayersPage({ sample, teams, refreshKey, onPlayerOpen })
                 </div>
 
                 <div className="players-card-copy">
-                  <small>PLAYER #{item.playerId}</small>
+                  <small>선수 프로필</small>
                   <h3>{item.playerName}</h3>
 
                   <div className="players-team">
