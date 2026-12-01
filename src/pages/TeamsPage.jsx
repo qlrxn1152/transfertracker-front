@@ -2,7 +2,7 @@ import { fixtureTeamMeta } from '../utils/fixtureTeam.js';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getFixtures, getLeagueStandings, getPlayer, getPlayerRankings, getPlayerSeasonStatistics } from '../api/client';
-import { STANDING_LEAGUE_CODES, TEAM_COLLECTION_LEAGUES } from '../constants';
+import { LEAGUE_GROUPS, STANDING_LEAGUE_CODES, TEAM_COLLECTION_LEAGUES } from '../constants';
 import { logoUrl, photoUrl, teamDisplayName, teamLeague, text } from '../utils';
 
 const INITIALS = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
@@ -200,6 +200,7 @@ export default function TeamsPage({ teams, error, sample, onPlayerOpen }) {
   const navigate = useNavigate();
   const [leagueFilter, setLeagueFilter] = useState('all');
   const [search, setSearch] = useState('');
+  const [expandedGroup, setExpandedGroup] = useState('CORE');
 
   const teamPool = useMemo(() => teams.filter(team => TEAM_COLLECTION_LEAGUES.some(([code]) => code === teamLeague(team))), [teams]);
   const counts = useMemo(() => {
@@ -246,7 +247,7 @@ export default function TeamsPage({ teams, error, sample, onPlayerOpen }) {
       </div>
 
       <div
-        className="league-filters"
+        className="league-filters team-directory-filters"
         aria-label="리그 선택"
       >
         <button
@@ -266,8 +267,14 @@ export default function TeamsPage({ teams, error, sample, onPlayerOpen }) {
           </strong>
         </button>
 
+        {LEAGUE_GROUPS.filter(group => ['CORE','EUROPEAN_MAJOR','JAPAN'].includes(group.code)).map(group => (
+          <button key={group.code} type="button" className="league-filter team-group-toggle" aria-expanded={expandedGroup === group.code} onClick={() => setExpandedGroup(expandedGroup === group.code ? '' : group.code)}>
+            <span className="league-filter-name">{group.name} {expandedGroup === group.code ? '−' : '+'}</span>
+          </button>
+        ))}
+        <div className="team-group-options">
         {allLeagueOptions
-          .filter(([code]) => counts.get(code))
+          .filter(([code]) => counts.get(code) && LEAGUE_GROUPS.some(group => group.code === expandedGroup && group.leagues.some(([id]) => id === code)))
           .map(([code, name, country]) => (
             <button
               key={code}
@@ -292,6 +299,7 @@ export default function TeamsPage({ teams, error, sample, onPlayerOpen }) {
               </strong>
             </button>
           ))}
+        </div>
       </div>
 
       <label className="search team-search">
