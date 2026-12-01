@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {remainingWeekDates,collectUpcoming,selectWeeklyMatches} from '../src/utils/weeklyMatches.js';
+const now=new Date('2026-12-01T05:00:00Z');
+const fixture=(fixtureId,home,away,extra={})=>({fixtureId,homeTeam:{apiFootballId:home,teamId:home},awayTeam:{apiFootballId:away,teamId:away},status:'NOT_STARTED',kickoffAt:'2026-12-05T12:00:00Z',...extra});
+test('KST remaining week includes Tuesday through Sunday',()=>assert.deepEqual(remainingWeekDates(now),['2026-12-01','2026-12-02','2026-12-03','2026-12-04','2026-12-05','2026-12-06']));
+test('Sunday in Korea has only one remaining day',()=>assert.deepEqual(remainingWeekDates(new Date('2026-12-05T15:00:00Z')),['2026-12-06']));
+test('exclude past, cancelled, finished and invalid dates; deduplicate IDs',()=>{const f=fixture(1,33,40);assert.deepEqual(collectUpcoming([f,f,fixture(2,33,40,{status:'CANCELLED'}),fixture(3,33,40,{kickoffAt:'bad'}),fixture(4,33,40,{kickoffAt:'2026-11-30T12:00:00Z'}),fixture(5,33,40,{status:'FINISHED'})],now),[f]);});
+test('prioritize rivalry, then UCL, then favorite over ordinary match',()=>{const rows=[fixture(1,1,2),fixture(2,33,40),fixture(3,3,4,{leagueCode:'CHAMPIONS_LEAGUE'}),fixture(4,5,6)];assert.deepEqual(selectWeeklyMatches(rows,[{teamId:5}]).map(x=>x.fixtureId),[2,3,4,1]);});
+test('return at most four and resolve ties by kickoff time',()=>{const rows=[1,2,3,4,5].map(n=>fixture(n,1,2,{kickoffAt:'2026-12-0'+(7-n)+'T12:00:00Z'}));assert.deepEqual(selectWeeklyMatches(rows).map(x=>x.fixtureId),[5,4,3,2]);});
