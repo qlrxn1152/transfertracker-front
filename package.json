@@ -14,7 +14,9 @@
     "test:auth": "node --test test/authSession.test.js",
     "test:transfer": "node --test test/transferPreview.test.js",
     "test:fixture": "node --test test/fixtureTeam.test.js",
-    "test:player": "node --test test/playerResponse.test.js"
+    "test:player": "node --test test/playerResponse.test.js",
+    "test": "node --test test/*.test.js",
+    "test:weekly": "node --test test/weeklyMatches.test.js"
   },
   "dependencies": {
     "@apps-in-toss/web-framework": "^3.5.0",
