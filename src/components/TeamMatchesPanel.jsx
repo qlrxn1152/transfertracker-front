@@ -1,3 +1,5 @@
+import RecentForm from './RecentForm';
+import { fixtureResult, recentFixtures } from '../utils/recentForm.js';
 import { fixtureTeamMeta } from '../utils/fixtureTeam.js';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -51,13 +53,13 @@ function NextMatch({ fixture, directory }) {
 function MatchLine({ fixture, directory, teamId }) {
   const home = fixture.homeTeam || {};
   const away = fixture.awayTeam || {};
-  const isHome = String(home.teamId) === String(teamId);
+  const result = fixtureResult(fixture, teamId);
   return <Link className="team-match-line" to={`/fixtures/${fixture.fixtureId}`}>
     <time>{day(fixture.kickoffAt)}</time>
     <span className="team-match-club home"><TeamMark team={home} directory={directory} /><strong>{fixtureTeamMeta(home, directory).name}</strong></span>
     <span className="team-match-score"><b>{score(fixture)}</b><small className={LIVE.has(fixture.status) ? 'live' : ''}>{status(fixture)}</small></span>
     <span className="team-match-club away"><strong>{fixtureTeamMeta(away, directory).name}</strong><TeamMark team={away} directory={directory} /></span>
-    {FINISHED.has(fixture.status) && fixture.homeScore != null && fixture.awayScore != null && <em className={`team-match-result ${(isHome ? fixture.homeScore : fixture.awayScore) > (isHome ? fixture.awayScore : fixture.homeScore) ? 'win' : (isHome ? fixture.homeScore : fixture.awayScore) === (isHome ? fixture.awayScore : fixture.homeScore) ? 'draw' : 'lose'}`}>{(isHome ? fixture.homeScore : fixture.awayScore) > (isHome ? fixture.awayScore : fixture.homeScore) ? '승' : (isHome ? fixture.homeScore : fixture.awayScore) === (isHome ? fixture.awayScore : fixture.homeScore) ? '무' : '패'}</em>}
+    {result && <em className={`team-match-result ${{W:'win',D:'draw',L:'lose'}[result]}`}>{{W:'승',D:'무',L:'패'}[result]}</em>}
   </Link>;
 }
 
@@ -65,6 +67,7 @@ export default function TeamMatchesPanel({ teamId, teams }) {
   const [state, setState] = useState({ loading: true, upcoming: [], recent: [] });
   useEffect(() => {
     const controller = new AbortController();
+    setState({ loading: true, upcoming: [], recent: [] });
     Promise.allSettled([
       getTeamUpcomingFixtures(teamId, controller.signal),
       getTeamRecentFixtures(teamId, controller.signal)
@@ -81,11 +84,14 @@ export default function TeamMatchesPanel({ teamId, teams }) {
 
   if (state.loading) return <section className="team-matches-panel"><p>경기 정보를 불러오는 중입니다.</p></section>;
   if (!state.upcoming.length && !state.recent.length) return null;
+  const recent = recentFixtures(state.recent);
+  const results = [...recent].reverse().map(fixture => fixtureResult(fixture, teamId));
+  const summary = `${results.filter(r => r === "W").length}승 ${results.filter(r => r === "D").length}무 ${results.filter(r => r === "L").length}패`;
   return <section className="team-matches-panel" id="team-matches">
     <div className="team-detail-section-head"><div><p className="eyebrow">MATCH CENTRE</p><h2>경기 일정 및 결과</h2><p>서버에 저장된 최신 경기 정보입니다.</p></div><Link className="team-detail-more" to="/fixtures">경기 센터 →</Link></div>
     <div className="team-matches-grid">
     {state.upcoming.length > 0 && <div className="team-matches-block"><h3>다가오는 경기</h3><NextMatch fixture={state.upcoming[0]} directory={teams} />{state.upcoming.slice(1, 4).map(fixture => <MatchLine key={fixture.fixtureId} fixture={fixture} directory={teams} teamId={teamId} />)}</div>}
-    {state.recent.length > 0 && <div className="team-matches-block"><h3>최근 경기 결과</h3>{state.recent.slice(0, 4).map(fixture => <MatchLine key={fixture.fixtureId} fixture={fixture} directory={teams} teamId={teamId} />)}</div>}
+    {state.recent.length > 0 && <div className="team-matches-block"><h3>최근 5경기 결과</h3><div className="team-match-form-summary"><RecentForm results={results} /><strong>{results.some(Boolean) ? summary : "확정 전적 없음"}{results.some(r => r === null) ? ` · 결과 미확인 ${results.filter(r => r === null).length}경기` : ""}</strong></div>{recent.map(fixture => <MatchLine key={fixture.fixtureId} fixture={fixture} directory={teams} teamId={teamId} />)}</div>}
     </div>
   </section>;
 }

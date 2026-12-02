@@ -1,3 +1,5 @@
+import RecentForm from '../components/RecentForm';
+import { leagueForm } from '../utils/recentForm.js';
 import EntityMedia from '../components/EntityMedia';
 import { fixtureTeamMeta } from '../utils/fixtureTeam.js';
 import { useEffect, useMemo, useState } from 'react';
@@ -177,11 +179,11 @@ export function LeagueCentre({ leagueCode, teams, onTeamOpen, onPlayerOpen }) {
     {tab === 'standings' && <>
       {state.groups.length > 1 && <div className="team-league-stage-tabs" role="tablist" aria-label="리그 단계">{state.groups.map(group => <button type="button" role="tab" aria-selected={group === selectedStandingGroup} className={group === selectedStandingGroup ? 'active' : ''} key={group.groupName || 'default'} onClick={() => setStandingGroup(group.groupName || '')}>{standingGroupLabel(group.groupName)}</button>)}</div>}
       {outcomes.length > 0 && <div className="team-standing-legend" aria-label="순위 구간 안내">{outcomes.map(outcome => <span className={outcome.code} key={outcome.code}>{outcome.label}</span>)}<small>컵 대회 결과에 따라 실제 진출권은 달라질 수 있습니다.</small></div>}
-      {!state.loading && <div className="team-league-standings-head"><span>순위</span><span>클럽</span><span>경기</span><span>득실</span><span>승점</span></div>}
+      {!state.loading && <div className="team-league-standings-head has-recent-form"><span>순위</span><span>클럽</span><span>경기</span><span>득실</span><span className="recent-form-heading">최근 5경기</span><span>승점</span></div>}
       <ol>{standingRows.map(row => {
         const outcome = standingOutcome(row);
         const leader = Number(row?.ranking) === 1;
-        return <li className={`${outcome ? `is-${outcome.code} ` : ''}${leader ? 'is-league-leader' : ''}`} key={row.leagueStandingId ?? row.team?.teamId}><button type="button" onClick={() => row?.team?.teamId && onTeamOpen(row.team.teamId)}><b>{row.ranking ?? '—'}</b><span className="team-league-standing-club">{row.team?.logoUrl && <img src={logoUrl(row.team.logoUrl)} alt="" referrerPolicy="no-referrer" />}<span>{nameFor(row)}{leader && <em className="team-league-standing-leader">🏆 리그 1위</em>}{outcome && <em className={outcome.code} title={row.description || outcome.label}>{outcome.label}</em>}</span></span><small>{row.all?.played ?? 0}</small><small>{row.goalsDiff ?? 0}</small><strong>{row.points ?? 0}</strong></button></li>;
+        return <li className={`${outcome ? `is-${outcome.code} ` : ''}${leader ? 'is-league-leader' : ''}`} key={row.leagueStandingId ?? row.team?.teamId}><button className="has-recent-form" type="button" onClick={() => row?.team?.teamId && onTeamOpen(row.team.teamId)}><b>{row.ranking ?? '—'}</b><span className="team-league-standing-club">{row.team?.logoUrl && <img src={logoUrl(row.team.logoUrl)} alt="" referrerPolicy="no-referrer" />}<span>{nameFor(row)}{leader && <em className="team-league-standing-leader">🏆 리그 1위</em>}{outcome && <em className={outcome.code} title={row.description || outcome.label}>{outcome.label}</em>}</span></span><small>{row.all?.played ?? 0}</small><small>{row.goalsDiff ?? 0}</small><RecentForm results={leagueForm(row.form)} /><strong>{row.points ?? 0}</strong></button></li>;
       })}</ol>
     </>}
     {(tab === 'goals' || tab === 'assists') && <ol className="team-league-ranking-list">{rankingRows.map(item => {
