@@ -1,0 +1,12 @@
+.recent-form{display:inline-flex;align-items:center;justify-content:flex-end;gap:4px;white-space:nowrap;vertical-align:middle}
+.recent-form-mark{display:inline-grid;place-items:center;width:23px;height:23px;border-radius:5px;font-size:11px;font-weight:800;line-height:1;color:#fff}
+.recent-form-w{background:#217447}.recent-form-d{background:#626e7c}.recent-form-l{background:#a93643}.recent-form-empty{background:transparent;color:var(--v-text-muted,#8994a3);border:1px solid var(--v-line-soft,#8994a3)}
+.team-league-standings .team-league-standings-head.has-recent-form,.team-league-standings li button.has-recent-form{grid-template-columns:42px minmax(0,1fr) 42px 42px 131px 48px}
+.team-league-standings-head .recent-form-heading{text-align:center}
+.team-match-form-summary{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px;font-size:12px;color:var(--v-text-muted,#64748b)}
+.team-match-form-summary strong{font-size:12px;color:var(--v-text,#25322b)}
+@media(max-width:680px){
+  .team-league-standings .team-league-standings-head.has-recent-form,.team-league-standings li button.has-recent-form{grid-template-columns:27px minmax(0,1fr) 25px 25px 84px 32px;gap:4px;padding-inline:8px}
+  .recent-form{gap:2px}.recent-form-mark{width:15px;height:19px;border-radius:3px;font-size:9px}
+  .team-league-standings .recent-form-heading{font-size:9px}
+}
