@@ -1,3 +1,4 @@
+import { normalizeTransferList, normalizePlayerTransferHistory, fetchPlayerTransferHistory } from './transferResponse.js';
 import { normalizePlayer, normalizePlayersResponse } from './playerResponse.js';
 import { authSession, HttpError, isLegacyPlatform } from './authSession';
 
@@ -67,7 +68,7 @@ export function getTransfers({ page, keyWord, leagueCode, teamId }, signal) {
   if (leagueCode) params.set('leagueCode', leagueCode);
   if (teamId) params.set('teamId', teamId);
 
-  return getJson(`/api/transfers?${params}`, signal);
+  return getJson(`/api/transfers?${params}`, signal).then(normalizeTransferList);
 }
 
 export function getPlayers({ page, keyWord, leagueCode, teamId }, signal) {
@@ -119,7 +120,7 @@ export const getTeamRecentFixtures = (teamId, signal) =>
 export const getPlayer = (playerId, signal) => getJson(`/api/players/${playerId}`, signal)
   .then(normalizePlayer);
 export const getPlayerTransfers = (playerId, signal) =>
-  getJson(`/api/players/${playerId}/transfers`, signal);
+  fetchPlayerTransferHistory(getJson, playerId, signal).then(normalizePlayerTransferHistory);
 
 export const getPlayerSeasonStatistics = (playerId, signal) =>
   getJson(`/api/players/${encodeURIComponent(playerId)}/season-statistics`, signal);
