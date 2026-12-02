@@ -184,9 +184,9 @@ export default function TransfersPage({ sample, teams, refreshKey, onPlayerOpen 
   // 한 선수의 여러 이적도 별개의 사건으로 모두 보여 준다. 카드 하나가 이적 한 건이다.
   const clientFilteredTransfers = useMemo(() => {
     if (!state.leagueCode || state.leagueCode === 'CORE' || SERVER_LEAGUE_CODES.has(state.leagueCode)) return transfers;
-    const leagueForTeam = name => teamLeague(teams.find(team => team.teamName === name || teamDisplayName(team) === name));
+    const leagueForTeam = (name, id) => teamLeague(teams.find(team => id != null ? String(team.teamId) === String(id) : team.teamName === name || teamDisplayName(team) === name));
     return transfers.filter(item => {
-      const leagues = [leagueForTeam(item.inTeamName), leagueForTeam(item.outTeamName)];
+      const leagues = [leagueForTeam(item.inTeamName, item.inTeamId), leagueForTeam(item.outTeamName, item.outTeamId)];
       return state.leagueCode === OTHER_LEAGUE_CODE
         ? leagues.some(code => code === OTHER_LEAGUE_CODE)
         : leagues.includes(state.leagueCode);
@@ -204,19 +204,21 @@ export default function TransfersPage({ sample, teams, refreshKey, onPlayerOpen 
     return dates.length ? displayDate([...dates].sort().at(-1)) : '—';
   }, [clientFilteredTransfers]);
 
-  const findTeam = name => {
+  const findTeam = (name, id) => {
+    if (id != null) return teams.find(team => String(team.teamId) === String(id)) ?? { teamId: id, teamName: name };
     const matches = teams.filter(team => team.teamName === name);
     return matches.length === 1 ? matches[0] : null;
   };
 
-  const transferName = (name, ko) => {
+  const transferName = (name, ko, id) => {
     if (ko) return ko;
-    const team = findTeam(name);
+    const team = findTeam(name, id);
     return team ? teamDisplayName(team) : name;
   };
 
-  const teamLogo = name => {
-    const team = findTeam(name);
+  const teamLogo = (name, id, url) => {
+    if (url) return logoUrl(url);
+    const team = findTeam(name, id);
     return team ? logoUrl(team.logoUrl) : null;
   };
 
@@ -312,11 +314,11 @@ export default function TransfersPage({ sample, teams, refreshKey, onPlayerOpen 
         <div className="transfer-story-feed" aria-live="polite">
           {transferCards.map((item, index) => {
               const picture = photoUrl(item.photoUrl);
-              const fromLogo = teamLogo(item.outTeamName);
-              const toLogo = teamLogo(item.inTeamName);
+              const fromLogo = teamLogo(item.outTeamName, item.outTeamId, item.outTeamPhotoUrl);
+              const toLogo = teamLogo(item.inTeamName, item.inTeamId, item.inTeamPhotoUrl);
               const status = transferStatus(item);
-              const fromTeam = findTeam(item.outTeamName);
-              const toTeam = findTeam(item.inTeamName);
+              const fromTeam = findTeam(item.outTeamName, item.outTeamId);
+              const toTeam = findTeam(item.inTeamName, item.inTeamId);
 
               return (
                 <article
@@ -346,19 +348,19 @@ export default function TransfersPage({ sample, teams, refreshKey, onPlayerOpen 
                     </span>
                   </button>
 
-                  <div className="transfer-story-route" aria-label={`${transferName(item.outTeamName, item.outTeamNameKo)}에서 ${transferName(item.inTeamName, item.inTeamNameKo)}으로 이적`}>
+                  <div className="transfer-story-route" aria-label={`${transferName(item.outTeamName, item.outTeamNameKo, item.outTeamId)}에서 ${transferName(item.inTeamName, item.inTeamNameKo, item.inTeamId)}으로 이적`}>
                     {fromTeam ? (
                       <Link className="transfer-story-club" to={`/teams/${fromTeam.teamId}`}>
                         <span className="transfer-story-club-logo">
                         {(item.outTeamName || '?').slice(0, 1)}
                         {fromLogo && <img src={fromLogo} alt="" referrerPolicy="no-referrer" />}
                         </span>
-                        <span><small>이전 팀</small><strong>{transferName(item.outTeamName, item.outTeamNameKo)}</strong></span>
+                        <span><small>이전 팀</small><strong>{transferName(item.outTeamName, item.outTeamNameKo, item.outTeamId)}</strong></span>
                       </Link>
                     ) : (
                       <span className="transfer-story-club">
                         <span className="transfer-story-club-logo">{(item.outTeamName || '?').slice(0, 1)}</span>
-                        <span><small>이전 팀</small><strong>{transferName(item.outTeamName, item.outTeamNameKo)}</strong></span>
+                        <span><small>이전 팀</small><strong>{transferName(item.outTeamName, item.outTeamNameKo, item.outTeamId)}</strong></span>
                       </span>
                     )}
                     <span className="transfer-story-arrow" aria-hidden="true">→</span>
@@ -368,12 +370,12 @@ export default function TransfersPage({ sample, teams, refreshKey, onPlayerOpen 
                         {(item.inTeamName || '?').slice(0, 1)}
                         {toLogo && <img src={toLogo} alt="" referrerPolicy="no-referrer" />}
                         </span>
-                        <span><small>새 팀</small><strong>{transferName(item.inTeamName, item.inTeamNameKo)}</strong></span>
+                        <span><small>새 팀</small><strong>{transferName(item.inTeamName, item.inTeamNameKo, item.inTeamId)}</strong></span>
                       </Link>
                     ) : (
                       <span className="transfer-story-club">
                         <span className="transfer-story-club-logo">{(item.inTeamName || '?').slice(0, 1)}</span>
-                        <span><small>새 팀</small><strong>{transferName(item.inTeamName, item.inTeamNameKo)}</strong></span>
+                        <span><small>새 팀</small><strong>{transferName(item.inTeamName, item.inTeamNameKo, item.inTeamId)}</strong></span>
                       </span>
                     )}
                   </div>

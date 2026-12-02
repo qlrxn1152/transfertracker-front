@@ -29,26 +29,28 @@ export default function PlayerDialog({ playerId, selectedTransfer, sample, teams
   const [state, setState] = useState({ loading: true, error: '', player: null, moves: [], relatedPosts: [], seasonStatistics: [] });
   const [favorite, setFavorite] = useState({ loading: false, following: false, busy: false, status: '' });
 
-  const resolveTeam = name => {
+  const resolveTeam = (name, id) => {
+    if (id != null) return teams.find(team => String(team.teamId) === String(id)) ?? null;
     const matches = teams.filter(team => team.teamName === name);
     return matches.length === 1 ? matches[0] : null;
   };
 
   const teamName = transfer => {
-    const resolve = (name, ko) => {
+    const resolve = (name, ko, id) => {
       if (ko) return ko;
-      const team = resolveTeam(name);
+      const team = resolveTeam(name, id);
       return team ? teamDisplayName(team) : name;
     };
 
     return {
-      out: resolve(transfer.outTeamName, transfer.outTeamNameKo),
-      in: resolve(transfer.inTeamName, transfer.inTeamNameKo)
+      out: resolve(transfer.outTeamName, transfer.outTeamNameKo, transfer.outTeamId),
+      in: resolve(transfer.inTeamName, transfer.inTeamNameKo, transfer.inTeamId)
     };
   };
 
-  const teamLogo = name => {
-    const team = resolveTeam(name);
+  const teamLogo = (name, id, url) => {
+    if (url) return logoUrl(url);
+    const team = resolveTeam(name, id);
     return team ? logoUrl(team.logoUrl) : null;
   };
 
@@ -80,11 +82,11 @@ export default function PlayerDialog({ playerId, selectedTransfer, sample, teams
           ]);
           player = playerResponse;
 
-          if (!Array.isArray(history.playerTransfers)) {
+          if (!Array.isArray(history.transfers)) {
             throw new Error('예상과 다른 이적 이력 응답 형식입니다.');
           }
 
-          moves = history.playerTransfers;
+          moves = history.transfers;
           relatedPosts = Array.isArray(postsResponse?.posts) ? postsResponse.posts : [];
           seasonStatistics = Array.isArray(statisticsResponse) ? statisticsResponse : [];
         }
@@ -166,11 +168,12 @@ export default function PlayerDialog({ playerId, selectedTransfer, sample, teams
   const highlightedTransfer = useMemo(() => {
     if (!selectedTransfer) return latest;
 
-    return state.moves.find(move => (
+    const matchingMove = state.moves.find(move => (
       String(move.date || '') === String(selectedTransfer.date || '')
-      && String(move.outTeamName || '') === String(selectedTransfer.outTeamName || '')
-      && String(move.inTeamName || '') === String(selectedTransfer.inTeamName || '')
-    )) || selectedTransfer;
+      && String(move.outTeamId ?? move.outTeamName ?? '') === String(selectedTransfer.outTeamId ?? selectedTransfer.outTeamName ?? '')
+      && String(move.inTeamId ?? move.inTeamName ?? '') === String(selectedTransfer.inTeamId ?? selectedTransfer.inTeamName ?? '')
+    ));
+    return matchingMove ? { ...matchingMove, ...selectedTransfer } : selectedTransfer;
   }, [latest, selectedTransfer, state.moves]);
   const isTransferDetail = Boolean(selectedTransfer);
   const picture = state.player ? photoUrl(state.player.photoUrl) : null;
@@ -186,7 +189,7 @@ export default function PlayerDialog({ playerId, selectedTransfer, sample, teams
       };
     }
     if (player && Object.hasOwn(player, 'team')) return null;
-    if (latest?.inTeamName) return { name: teamName(latest).in, logo: teamLogo(latest.inTeamName) };
+    if (latest?.inTeamName) return { name: teamName(latest).in, logo: teamLogo(latest.inTeamName, latest.inTeamId, latest.inTeamPhotoUrl) };
     return null;
   }, [latest, state.player, teams]);
 
@@ -338,8 +341,8 @@ export default function PlayerDialog({ playerId, selectedTransfer, sample, teams
 
           {highlightedTransfer && (() => {
             const names = teamName(highlightedTransfer);
-            const outLogo = teamLogo(highlightedTransfer.outTeamName);
-            const inLogo = teamLogo(highlightedTransfer.inTeamName);
+            const outLogo = teamLogo(highlightedTransfer.outTeamName, highlightedTransfer.outTeamId, highlightedTransfer.outTeamPhotoUrl);
+            const inLogo = teamLogo(highlightedTransfer.inTeamName, highlightedTransfer.inTeamId, highlightedTransfer.inTeamPhotoUrl);
             const fee = feeText(highlightedTransfer);
 
             return (
@@ -404,8 +407,8 @@ export default function PlayerDialog({ playerId, selectedTransfer, sample, teams
               <div className="player-detail-history-list">
                 {state.moves.map((move, index) => {
                   const names = teamName(move);
-                  const outLogo = teamLogo(move.outTeamName);
-                  const inLogo = teamLogo(move.inTeamName);
+                  const outLogo = teamLogo(move.outTeamName, move.outTeamId, move.outTeamPhotoUrl);
+                  const inLogo = teamLogo(move.inTeamName, move.inTeamId, move.inTeamPhotoUrl);
 
                   return (
                     <article className="player-detail-history-row" key={`${move.date}-${index}`}>

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { getTeamDetail, getTransfers } from '../api/client';
+import { getTeamDetail, getTeamTransfers } from '../api/client';
 import TeamMatchesPanel from '../components/TeamMatchesPanel';
 import TeamNotificationCard from '../components/TeamNotificationCard';
 import ContentActions from '../components/ContentActions';
@@ -147,10 +147,7 @@ export default function TeamDetailPage({ sample, teams, session, onSelectTeamPos
         } else {
           const [detailResult, transferResult] = await Promise.allSettled([
             getTeamDetail(id, controller.signal),
-            getTransfers(
-              { page: 0, keyWord: '', leagueCode: '', teamId: id },
-              controller.signal
-            )
+            getTeamTransfers(id, 0, controller.signal)
           ]);
 
           if (detailResult.status !== 'fulfilled') throw detailResult.reason;
@@ -230,13 +227,15 @@ export default function TeamDetailPage({ sample, teams, session, onSelectTeamPos
       .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
 
     const inbound = transfers.filter(move =>
-      String(move.inTeamId ?? '') === String(team.teamId)
-      || move.inTeamName === team.teamName
+      move.inTeamId != null
+        ? String(move.inTeamId) === String(team.teamId)
+        : move.inTeamName === team.teamName
     );
 
     const outbound = transfers.filter(move =>
-      String(move.outTeamId ?? '') === String(team.teamId)
-      || move.outTeamName === team.teamName
+      move.outTeamId != null
+        ? String(move.outTeamId) === String(team.teamId)
+        : move.outTeamName === team.teamName
     );
 
     return { team, league, roster, news, transfers, inbound, outbound };
