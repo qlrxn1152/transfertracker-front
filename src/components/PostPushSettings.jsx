@@ -69,19 +69,35 @@ export default function PostPushSettings({ session }) {
   }
 
   const alreadyEnabled = currentPermission === 'granted';
+  const permissionLabel = alreadyEnabled ? '권한 허용됨' : currentPermission === 'denied' ? '권한 차단됨' : currentPermission === 'unsupported' ? '지원하지 않는 브라우저' : '알림 설정 전';
+  const showStatus = loading || currentPermission === 'denied' || status.startsWith('알림 연결 실패:') || status.startsWith('이 기기의 푸시 수신이');
   return (
-    <section className="post-push-settings" aria-labelledby="post-push-heading">
-      <p className="eyebrow">POST ALERTS</p>
-      <h2 id="post-push-heading">새 소식 알림</h2>
-      <p>관심 팀, 관심 선수, 팔로우 기자의 새 게시물이 등록되면 이 기기로 알려드립니다.</p>
-      <div className={`fcm-permission-state ${currentPermission}`}>
-        <span>{alreadyEnabled ? '알림 권한 허용됨' : currentPermission === 'denied' ? '알림 권한 차단됨' : '알림 권한 요청 전'}</span>
-        {alreadyEnabled && <time>최초 허용: {formatDate(grantedAt)}</time>}
+    <section className="post-push-settings push-card" aria-labelledby="post-push-heading">
+      <div className="push-card-main">
+        <div className="push-card-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" />
+          </svg>
+        </div>
+        <div className="push-card-copy">
+          <div className="push-card-heading">
+            <h2 id="post-push-heading">새 소식 알림</h2>
+            <span className={`push-card-state ${currentPermission}`}><span aria-hidden="true" />{permissionLabel}</span>
+          </div>
+          <p>관심 있는 축구 소식을 놓치지 마세요.</p>
+          <div className="push-card-topics" aria-label="알림 대상">
+            <span>관심 팀</span><span>관심 선수</span><span>팔로우 기자</span>
+          </div>
+        </div>
+        <div className="push-card-action">
+          <button className={`account-primary push-card-button ${alreadyEnabled ? 'is-enabled' : ''}`} type="button" disabled={loading || alreadyEnabled} onClick={enablePush}>
+            {alreadyEnabled && <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6" /></svg>}
+            {loading ? '연결 중...' : alreadyEnabled ? '알림 허용됨' : '알림 허용하기'}
+          </button>
+          {alreadyEnabled && grantedAt && <time dateTime={grantedAt}>최초 허용 · {formatDate(grantedAt)}</time>}
+        </div>
       </div>
-      <button className="account-primary" type="button" disabled={loading || alreadyEnabled} onClick={enablePush}>
-        {loading ? '연결 중...' : alreadyEnabled ? '이 기기에서 수신 중' : '알림 허용 및 수신 준비'}
-      </button>
-      <p className="post-push-status" role="status">{status}</p>
+      {showStatus && <p className="post-push-status push-card-feedback" role="status">{status}</p>}
     </section>
   );
 }

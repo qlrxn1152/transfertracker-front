@@ -632,3 +632,143 @@ html[data-veyro-text="large"] .team-detail-view .team-news-feed .post-content{fo
   :is(.team-card,.players-card,.transfer-story-card,.post-card):hover{transform:none!important;}
   :is(.app-main,.app-header,.app-sidebar,dialog,.global-search-panel) :is(a,button,summary,[role="button"]):not(:disabled):not([aria-disabled="true"]):not(.active):not(.selected):not([aria-pressed="true"]):active{background-color:var(--v-surface-hover,#202b3a)!important;background-image:none!important;color:var(--v-text,#f1f4f9)!important;}
 }
+
+
+/* Account notification settings — compact, responsive card */
+.account-page .post-push-settings.push-card {
+  position: relative;
+  display: grid;
+  gap: 12px;
+  padding: 22px !important;
+  border-radius: 16px !important;
+  border-color: var(--v-line) !important;
+  background: linear-gradient(115deg, var(--v-surface-raised), var(--v-surface) 65%) !important;
+}
+.push-card-main { display: flex; align-items: center; gap: 16px; min-width: 0; }
+.push-card-icon { flex: 0 0 48px; width: 48px; height: 48px; display: grid; place-items: center; border: 1px solid var(--v-line-soft); border-radius: 14px; background: var(--v-surface); color: var(--v-lime); }
+.push-card-icon svg { width: 24px; height: 24px; }
+.push-card-copy { flex: 1; min-width: 0; }
+.push-card-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-bottom: 5px; }
+.account-page .push-card-heading h2 { margin: 0; font-size: 1.125rem; line-height: 1.35; letter-spacing: -.025em; color: var(--v-text); }
+.account-page .push-card-copy p { margin: 0; font-size: .875rem; line-height: 1.5; color: var(--v-text-muted); }
+.push-card-state { display: inline-flex; align-items: center; gap: 5px; font-size: .73rem; font-weight: 700; color: var(--v-text-muted); }
+.push-card-state > span { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.push-card-state.granted { color: #65d3a2; }
+.push-card-state.denied { color: #f2a0a0; }
+.push-card-topics { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
+.push-card-topics > span { padding: 3px 8px; border: 1px solid var(--v-line-soft); border-radius: 6px; color: var(--v-text-muted); font-size: .72rem; line-height: 1.5; }
+.push-card-action { display: grid; justify-items: end; gap: 7px; flex: 0 0 auto; max-width: 100%; }
+.account-page .push-card .push-card-button { display: inline-flex; gap: 7px; align-items: center; justify-content: center; min-height: 42px; border-radius: 10px; padding: 10px 16px; font-size: .86rem; white-space: nowrap; }
+.account-page .push-card .push-card-button.is-enabled:disabled { opacity: 1; background: var(--v-surface) !important; color: var(--v-text-muted) !important; border: 1px solid var(--v-line-soft); cursor: default; }
+.push-card-button svg { width: 16px; height: 16px; color: #65d3a2; }
+.push-card-action time { color: var(--v-text-faint); font-size: .72rem; text-align: right; }
+.account-page .push-card .push-card-feedback { margin: 0; padding-top: 10px; border-top: 1px solid var(--v-line-soft); color: var(--v-text-muted) !important; overflow-wrap: anywhere; }
+@media (max-width: 600px) {
+  .account-page .post-push-settings.push-card { padding: 16px !important; }
+  .push-card-main { display: grid; grid-template-columns: 40px minmax(0, 1fr); align-items: start; gap: 12px; }
+  .push-card-icon { width: 40px; height: 40px; border-radius: 11px; }
+  .push-card-icon svg { width: 21px; height: 21px; }
+  .push-card-action { grid-column: 1 / -1; justify-items: stretch; }
+  .push-card-action time { text-align: center; }
+  .account-page .push-card .push-card-button { width: 100%; min-height: 44px; }
+}
+
+
+/* VEYRO interface refresh — shared visual system, existing layout and data contracts. */
+:root {
+  --v-bg:#0c111a; --v-bg-soft:#111925; --v-surface:#172130;
+  --v-surface-raised:#202d3f; --v-surface-hover:#26364b;
+  --v-line:#374860; --v-line-soft:rgba(173,195,225,.17);
+  --v-line-strong:rgba(173,195,225,.34);
+  --v-text:#f3f6fc; --v-text-muted:#b8c5d8; --v-text-faint:#9baac0;
+  --v-lime:#8bb8ff; --v-lime-dim:#b7d2ff; --news-accent:#8bb8ff;
+  --media-plate:#233248; --media-edge:#3a4b63;
+  --veyro-radius:16px; --veyro-shadow:0 6px 22px rgba(3,8,16,.15);
+}
+.app-shell { background:radial-gradient(ellipse at 80% 0%,#182943 0%,transparent 38%),var(--v-bg)!important; }
+.app-sidebar { background:var(--v-bg-soft)!important; }
+.app-header { background:rgba(12,17,26,.96)!important; border-bottom-color:var(--v-line-soft)!important; }
+.app-sidebar .app-brand-word { font-size:24px!important; letter-spacing:-.065em!important; }
+.app-sidebar .app-nav-link { min-height:46px; border-radius:10px; }
+.app-sidebar .app-nav-link.active { background:#223a5c!important; color:#d4e5ff!important; box-shadow:inset 3px 0 var(--news-accent); }
+.app-header .global-search-box { border-radius:12px!important; background:var(--v-surface)!important; }
+.app-main :is(.home-newsroom,.home-panel,.home-clubs,.home-desk,.home-saved,.home-recent-items,.weekly-matches,.account-card,.fixture-list-panel,.fixture-detail-panel,.league-centre-panel,.league-discovery,.player-rankings,.journal-follow-panel,.post-detail-page) {
+  border-color:var(--v-line-soft)!important; border-radius:var(--veyro-radius)!important;
+  box-shadow:var(--veyro-shadow)!important;
+}
+.app-main :is(.home-newsroom-head h1,.players-head h1,.journal-head h1,.transfer-market-head h1,.fixture-page-head h1,.league-page-head h1,.league-page-head h2,.notification-heading h1,.account-hero h1) {
+  font-size:clamp(25px,2.7vw,36px)!important; letter-spacing:-.045em; line-height:1.25;
+  color:var(--v-text)!important; font-weight:780;
+}
+.app-main :is(.home-panel-head h2,.home-desk-head h2,.weekly-matches h2,.account-card-head h2,.journal-feed-head h2,.league-heading h3,.team-detail-section-head h2) {
+  font-weight:740; letter-spacing:-.025em; line-height:1.4;
+}
+.app-main .eyebrow { color:var(--v-lime-dim)!important; letter-spacing:.12em!important; }
+.app-main :is(.search,.journal-filter-row,.player-api-filters,.transfer-api-filters) { border-radius:12px!important; }
+.app-main :is(.search input,.account-team-picker input,.account-form input) { color:var(--v-text)!important; }
+.app-main :is(.search input,.account-team-picker input,.account-form input)::placeholder { color:var(--v-text-faint)!important; opacity:1; }
+.app-main :is(.account-primary,.push-card-button):not(:disabled) { border-radius:10px; background:var(--v-lime)!important; color:#0d1b30!important; font-weight:750; }
+.app-main :is(.account-primary,.push-card-button):not(:disabled):hover { background:#b7d2ff!important; color:#0d1b30!important; }
+.app-main :is(.pagination button,.journal-reset-filters,.account-feed-toggle) { border-radius:9px!important; }
+/* News and home: distinguish lead stories from secondary reading. */
+.home-page .home-newsroom { padding:clamp(16px,2vw,28px)!important; }
+.home-page .home-newsroom-stream a:first-child { background:linear-gradient(115deg,#233b5b,var(--v-surface) 90%)!important; border:1px solid #425e85!important; border-radius:13px!important; }
+.home-page .home-newsroom-stream a:first-child:hover { background:var(--v-surface-hover)!important; }
+.home-page .home-newsroom-stream a:not(:first-child) { border-bottom-color:var(--v-line-soft)!important; }
+.home-page :is(.home-newsroom-personal,.home-newsroom-explore,.home-desk-block) { border-radius:13px!important; border-color:var(--v-line-soft)!important; }
+.home-page :is(.home-transfer-list button,.home-club-list a,.home-desk-recent a) { border-radius:10px!important; }
+.home-page .weekly-match.featured { background:linear-gradient(120deg,#233d60,#172130 72%)!important; border-color:#496b94!important; }
+.journal-page .journal-feed .post-card { border-radius:16px!important; border-color:var(--v-line-soft)!important; box-shadow:var(--veyro-shadow)!important; }
+.journal-page .journal-feed .post-card .post-copy .post-content { line-height:1.75!important; }
+.journal-page .journal-feed .post-card .post-copy h2 { line-height:1.5!important; }
+.journal-page .post-card .post-card-foot { border-color:var(--v-line-soft)!important; }
+.post-detail-page .post-detail-head h1 { line-height:1.45!important; letter-spacing:-.035em; }
+/* Directory and transfers: consistent media, spacing and interactive edges. */
+.players-page .players-cards,.league-section .team-grid,.transfer-market-view .transfer-story-feed { gap:14px!important; }
+.players-page .players-card,.league-section .team-card,.transfer-market-view .transfer-story-card {
+  border-radius:14px!important; border-color:var(--v-line-soft)!important;
+  box-shadow:var(--veyro-shadow)!important;
+  transition:border-color .18s ease,background-color .18s ease;
+}
+.players-page .players-card .players-card-copy h3,.transfer-story-player-copy strong { letter-spacing:-.02em; }
+.transfer-market-view .transfer-story-route { border-radius:11px!important; background:var(--v-bg-soft)!important; border-color:var(--v-line-soft)!important; }
+.transfer-market-view .transfer-story-meta time { font-variant-numeric:tabular-nums; }
+.league-section .team-card strong { line-height:1.4; }
+.team-detail-view .team-detail-hero { background:linear-gradient(125deg,#233650,var(--v-surface) 68%)!important; }
+.team-detail-view .team-detail-hero-stats>div { border-radius:12px; }
+.team-detail-view :is(.team-transfer-column,.team-matches-block,.team-next-match) { border-radius:12px!important; }
+/* Match centre: readable score columns and clear list rhythm. */
+.fixture-layout .fixture-league-group { border-radius:12px!important; }
+.fixture-layout .fixture-row { border-color:var(--v-line-soft)!important; }
+.fixture-layout :is(.fixture-score,.fixture-detail-score,.fixture-detail-result) { font-variant-numeric:tabular-nums; }
+.fixture-layout .fixture-detail-head { border-radius:14px!important; }
+.fixture-date-strip button,.fixture-detail-tabs button { border-radius:9px!important; }
+.league-centre-panel :is(.team-league-standings,.team-league-fixtures,.team-league-ranking-list) { border-color:var(--v-line-soft)!important; }
+.league-centre-panel :is(.team-league-standing-leader,.team-league-ranking-leader) { background:var(--v-surface-raised); }
+/* Account and inbox: compact surfaces with readable hierarchy. */
+.account-dashboard .account-hero { background:linear-gradient(120deg,#233650,var(--v-surface) 78%)!important; border:1px solid var(--v-line-soft)!important; border-radius:18px!important; }
+.account-dashboard .account-overview-counts>a { border-radius:12px!important; }
+.account-dashboard :is(.account-team,.account-player,.account-journalist) { border-radius:11px!important; border-color:var(--v-line-soft)!important; }
+.account-dashboard .account-post-list>a { padding-block:14px!important; border-color:var(--v-line-soft)!important; }
+.account-dashboard .account-post-list>a strong { line-height:1.6; }
+.notification-page .notification-list { border-color:var(--v-line-soft)!important; border-radius:14px!important; }
+.notification-page .notification-open { min-width:0; }
+.notification-page .notification-copy { min-width:0; overflow-wrap:anywhere; }
+.notification-page .notification-reasons { flex-wrap:wrap; }
+.notification-page .notification-type-icon { border-radius:10px!important; }
+@media (hover:hover) and (pointer:fine) {
+  .app-main :is(.players-card,.team-card,.transfer-story-card,.post-card):hover { border-color:var(--v-line-strong)!important; }
+}
+@media (max-width:760px) {
+  .app-main :is(.home-newsroom-head h1,.players-head h1,.journal-head h1,.transfer-market-head h1,.fixture-page-head h1,.league-page-head h1,.league-page-head h2,.notification-heading h1,.account-hero h1) { font-size:25px!important; }
+  .app-main :is(.home-panel,.home-newsroom,.weekly-matches,.account-card,.fixture-list-panel,.fixture-detail-panel,.league-centre-panel,.league-discovery) { border-radius:13px!important; }
+  .players-page .players-cards,.league-section .team-grid,.transfer-market-view .transfer-story-feed { gap:10px!important; }
+  .account-dashboard .account-card-head { flex-wrap:wrap; gap:9px; }
+  .account-dashboard .account-card-head .account-inline-link { align-self:flex-start; }
+  .app-main :is(.account-primary,.journal-reset-filters,.account-feed-toggle,.pagination button) { min-height:44px; }
+  .notification-page .notification-heading { flex-wrap:wrap; gap:12px; }
+  .app-mobile-nav .app-nav-link { min-height:58px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .app-main :is(.players-card,.team-card,.transfer-story-card,.post-card) { transition:none!important; }
+}
