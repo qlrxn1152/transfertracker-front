@@ -17,6 +17,8 @@ import {
 } from '../utils';
 import './HomePage.css';
 import './HomeFeature.css';
+import './HomePersonalFeed.css';
+import { homeFeed, homeNewsStatus } from '../utils/homeFeed.js';
 
 function normalizeSources(values) {
   return values.map(item => {
@@ -51,7 +53,10 @@ export default function HomePage({ sample, teams, refreshKey, session, onPlayerO
     sources: POST_SOURCES,
     error: ''
   });
-  const [desk, setDesk] = useState({ loading: Boolean(session), favorites: [], posts: [], recent: readRecentTeams() });
+  const [deskState, setDesk] = useState({ loading: Boolean(session), favorites: [], posts: [], recent: readRecentTeams() });
+  const desk = session && deskState.account === session.loginId && !sample ? deskState : { loading: Boolean(session && !sample), favorites: [], posts: [], recent: deskState.recent };
+  const [feedChoice, setFeedChoice] = useState(null);
+  const [newsFilter, setNewsFilter] = useState('all');
   const [bookmarks, setBookmarks] = useState(() => readBookmarks());
   const [recentItems, setRecentItems] = useState(() => readRecentItems());
   const [showStarter, setShowStarter] = useState(() => !hasDismissed('starter-guide'));
@@ -103,6 +108,7 @@ export default function HomePage({ sample, teams, refreshKey, session, onPlayerO
           }));
         }).sort((a, b) => (Date.parse(b.postCreatedAt) || 0) - (Date.parse(a.postCreatedAt) || 0));
 
+        if (controller.signal.aborted) return;
         setState({
           loading: false,
           transfers,
@@ -113,8 +119,8 @@ export default function HomePage({ sample, teams, refreshKey, session, onPlayerO
             : ''
         });
       } catch (error) {
-        if (error.name !== 'AbortError') {
-          setState({ loading: false, transfers: [], posts: [], error: error.message });
+        if (!controller.signal.aborted && error.name !== 'AbortError') {
+          setState({ loading: false, transfers: [], posts: [], sources: POST_SOURCES, error: error.message });
         }
       }
     }
@@ -130,13 +136,14 @@ export default function HomePage({ sample, teams, refreshKey, session, onPlayerO
     }
 
     const controller = new AbortController();
-    setDesk(current => ({ ...current, loading: true, recent: readRecentTeams() }));
+    setDesk({ loading: true, favorites: [], posts: [], recent: readRecentTeams(), error: false, account: session.loginId });
 
     getFavoriteTeams(session.accessToken, controller.signal)
       .then(data => {
         if (controller.signal.aborted) return;
         setDesk({
           loading: false,
+          account: session.loginId,
           favorites: Array.isArray(data?.teamDetails) ? data.teamDetails : [],
           posts: Array.isArray(data?.postDetails) ? data.postDetails : [],
           recent: readRecentTeams()
@@ -144,12 +151,12 @@ export default function HomePage({ sample, teams, refreshKey, session, onPlayerO
       })
       .catch(() => {
         if (!controller.signal.aborted) {
-          setDesk(current => ({ ...current, loading: false, recent: readRecentTeams() }));
+          setDesk({ loading: false, favorites: [], posts: [], recent: readRecentTeams(), error: true, account: session.loginId });
         }
       });
 
     return () => controller.abort();
-  }, [sample, session?.accessToken]);
+  }, [sample, session?.accessToken, session?.loginId, refreshKey]);
 
   useEffect(() => {
     const refresh = () => {
@@ -159,6 +166,13 @@ export default function HomePage({ sample, teams, refreshKey, session, onPlayerO
     window.addEventListener('veyro-client-store', refresh);
     return () => window.removeEventListener('veyro-client-store', refresh);
   }, []);
+
+  const accountKey = session?.loginId ?? null;
+  const personalAvailable = Boolean(session && !sample && desk.account === accountKey && !desk.error && desk.favorites.length);
+  const feed = personalAvailable && (feedChoice?.account === accountKey ? feedChoice.value !== 'all' : true) ? 'favorite' : 'all';
+  const visiblePosts = useMemo(() => homeFeed(feed === 'favorite' ? desk.posts : state.posts, newsFilter), [feed, desk.posts, state.posts, newsFilter]);
+  const feedLoading = feed === 'favorite' ? desk.loading : state.loading;
+  const chooseFeed = value => { setFeedChoice({ account: accountKey, value }); setNewsFilter('all'); };
 
   const transferGroups = useMemo(() => {
     const seen = new Set();
@@ -186,32 +200,49 @@ export default function HomePage({ sample, teams, refreshKey, session, onPlayerO
 
   return (
     <section className="home-page">
-      <WeeklyMatches sample={sample} teams={teams} favorites={desk.favorites} refreshKey={refreshKey} />
       <section className="home-newsroom" aria-label="오늘의 축구 브리핑">
         <header className="home-newsroom-head">
           <div>
             <p className="eyebrow">TODAY'S FOOTBALL DESK</p>
-            <h1>최신 이적 소식</h1>
+            <h1>{feed === 'favorite' ? '내 관심 팀 소식' : '최신 이적 소식'}</h1>
           </div>
           <Link to="/posts">전체 소식 →</Link>
         </header>
 
+        {session && !sample && <div className="home-personal-bar">
+          <div className="home-personal-heading"><strong>나의 관심 팀</strong><Link to="/account#favorite-teams">관심 팀 관리 →</Link></div>
+          {desk.loading ? <p role="status">관심 팀을 불러오는 중입니다.</p> : desk.error ? <p role="status">관심 팀을 불러오지 못했습니다. 전체 소식을 표시합니다.</p> : desk.favorites.length ? (
+            <div className="home-personal-teams">
+              {desk.favorites.map(team => <Link key={team.teamId} to={`/teams/${team.teamId}`}><EntityMedia className="home-entity-icon" name={teamDisplayName(team)} url={logoUrl(team.logoUrl || teams.find(t => String(t.teamId) === String(team.teamId))?.logoUrl)} /><span>{teamDisplayName(team)}</span></Link>)}
+              <Link to="/account#favorite-teams"><span className="home-personal-add" aria-hidden="true">+</span><span>관리</span></Link>
+            </div>
+          ) : <p>좋아하는 팀을 등록하면 맞춤 소식을 볼 수 있어요. <Link to="/account#favorite-teams">관심 팀 추가 →</Link></p>}
+        </div>}
+        <div className="home-feed-controls">
+          {personalAvailable && <div className="home-feed-switch" role="group" aria-label="소식 범위">
+            <button type="button" aria-pressed={feed === 'all'} onClick={() => chooseFeed('all')}>전체 소식</button>
+            <button type="button" aria-pressed={feed === 'favorite'} onClick={() => chooseFeed('favorite')}>관심 팀</button>
+          </div>}
+          <div className="home-feed-filters" role="group" aria-label="소식 유형">
+            {[['all','전체'],['official','이적 확정'],['rumor','이적 루머']].map(([value,label]) => <button key={value} type="button" aria-pressed={newsFilter === value} onClick={() => setNewsFilter(value)}>{label}</button>)}
+          </div>
+        </div>
         <div className="home-newsroom-grid">
           <section className="home-newsroom-stream">
-            <div aria-busy={state.loading}>
-              {state.loading && !state.posts.length && <p className="home-newsroom-stream-empty" role="status">최신 소식을 불러오는 중입니다.</p>}
-              {state.posts.slice(0, 6).map((post, index) => {
+            <div aria-busy={feedLoading}>
+              {feedLoading && !visiblePosts.length && <div role="status" aria-label="소식을 불러오는 중" className="home-feed-skeleton">{[0,1,2].map(i => <span key={i} />)}</div>}
+              {visiblePosts.slice(0, 6).map((post, index) => {
                 const source = state.sources.find(item => item.code === post.source);
                 const postId = post.postId ?? post.id;
                 return (
                   <Link to={postId ? `/posts/${postId}` : '/posts'} key={`${post.source}-${postId ?? index}`}>
                     <JournalistAvatar source={source || { initials: 'TT' }} />
-                    <span><strong>{source?.name || 'TransferTracker'}</strong><small>{post.content || '새로운 기자 소식'}</small></span>
+                    <span><strong>{source?.name || post.teamName || 'VEYRO'} <em className={`home-news-status ${homeNewsStatus(post).type}`}>{homeNewsStatus(post).label}</em></strong><small>{post.content || post.postContent || '새로운 기자 소식'}</small></span>
                     <time>{formatPostDate(post.postCreatedAt)}</time>
                   </Link>
                 );
               })}
-              {!state.loading && !state.posts.length && <p className="home-newsroom-stream-empty">표시할 새 소식이 없습니다.</p>}
+              {!feedLoading && !visiblePosts.length && <p className="home-newsroom-stream-empty">{state.error && feed === 'all' ? '소식을 불러오지 못했습니다.' : '현재 조건에 맞는 소식이 없습니다.'} {newsFilter !== 'all' ? <button className="home-feed-reset" type="button" onClick={() => setNewsFilter('all')}>필터 초기화</button> : feed === 'favorite' ? <button className="home-feed-reset" type="button" onClick={() => chooseFeed('all')}>전체 소식 보기</button> : null}</p>}
             </div>
           </section>
 
@@ -231,6 +262,8 @@ export default function HomePage({ sample, teams, refreshKey, session, onPlayerO
           </aside>
         </div>
       </section>
+
+      <WeeklyMatches sample={sample} teams={teams} favorites={desk.favorites} refreshKey={refreshKey} />
 
       {!session && showStarter && (
         <section className="home-starter" aria-label="VEYRO 시작 안내">
