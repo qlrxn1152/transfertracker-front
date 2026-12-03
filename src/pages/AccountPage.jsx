@@ -285,6 +285,8 @@ export default function AccountPage({ mode, teams, session, onSessionChange, pla
           <button type="button" className="account-view-settings" onClick={() => window.dispatchEvent(new Event("veyro:open-preferences"))}>보기 설정</button>
         </header>
 
+        <PostPushSettings session={session} />
+
         <section className="account-card">
           <div className="account-card-head">
             <div><h2>관심 팀 추가</h2><p>팀을 선택하면 내 소식 목록에 반영됩니다.</p></div>
@@ -430,7 +432,6 @@ export default function AccountPage({ mode, teams, session, onSessionChange, pla
             {journalistLoading && <p className="account-muted">팔로우한 기자 소식을 불러오는 중입니다.</p>}
           </div>
         </section>
-        <PostPushSettings session={session} />
         {session.memberGrade === 'ADMIN' && <FcmTestPanel
           accessToken={session.accessToken}
           memberId={session.memberId}
