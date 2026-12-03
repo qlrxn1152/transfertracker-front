@@ -53,7 +53,8 @@ export default function HomePage({ sample, teams, refreshKey, session, onPlayerO
     sources: POST_SOURCES,
     error: ''
   });
-  const [desk, setDesk] = useState({ loading: Boolean(session), favorites: [], posts: [], recent: readRecentTeams() });
+  const [deskState, setDesk] = useState({ loading: Boolean(session), favorites: [], posts: [], recent: readRecentTeams() });
+  const desk = session && deskState.account === session.loginId && !sample ? deskState : { loading: Boolean(session && !sample), favorites: [], posts: [], recent: deskState.recent };
   const [feedChoice, setFeedChoice] = useState(null);
   const [newsFilter, setNewsFilter] = useState('all');
   const [bookmarks, setBookmarks] = useState(() => readBookmarks());
@@ -107,6 +108,7 @@ export default function HomePage({ sample, teams, refreshKey, session, onPlayerO
           }));
         }).sort((a, b) => (Date.parse(b.postCreatedAt) || 0) - (Date.parse(a.postCreatedAt) || 0));
 
+        if (controller.signal.aborted) return;
         setState({
           loading: false,
           transfers,
@@ -117,8 +119,8 @@ export default function HomePage({ sample, teams, refreshKey, session, onPlayerO
             : ''
         });
       } catch (error) {
-        if (error.name !== 'AbortError') {
-          setState({ loading: false, transfers: [], posts: [], error: error.message });
+        if (!controller.signal.aborted && error.name !== 'AbortError') {
+          setState({ loading: false, transfers: [], posts: [], sources: POST_SOURCES, error: error.message });
         }
       }
     }
@@ -134,13 +136,14 @@ export default function HomePage({ sample, teams, refreshKey, session, onPlayerO
     }
 
     const controller = new AbortController();
-    setDesk({ loading: true, favorites: [], posts: [], recent: readRecentTeams(), error: false });
+    setDesk({ loading: true, favorites: [], posts: [], recent: readRecentTeams(), error: false, account: session.loginId });
 
     getFavoriteTeams(session.accessToken, controller.signal)
       .then(data => {
         if (controller.signal.aborted) return;
         setDesk({
           loading: false,
+          account: session.loginId,
           favorites: Array.isArray(data?.teamDetails) ? data.teamDetails : [],
           posts: Array.isArray(data?.postDetails) ? data.postDetails : [],
           recent: readRecentTeams()
@@ -148,12 +151,12 @@ export default function HomePage({ sample, teams, refreshKey, session, onPlayerO
       })
       .catch(() => {
         if (!controller.signal.aborted) {
-          setDesk({ loading: false, favorites: [], posts: [], recent: readRecentTeams(), error: true });
+          setDesk({ loading: false, favorites: [], posts: [], recent: readRecentTeams(), error: true, account: session.loginId });
         }
       });
 
     return () => controller.abort();
-  }, [sample, session?.accessToken]);
+  }, [sample, session?.accessToken, session?.loginId, refreshKey]);
 
   useEffect(() => {
     const refresh = () => {
@@ -165,7 +168,7 @@ export default function HomePage({ sample, teams, refreshKey, session, onPlayerO
   }, []);
 
   const accountKey = session?.loginId ?? null;
-  const personalAvailable = Boolean(session && !sample && !desk.error && desk.favorites.length);
+  const personalAvailable = Boolean(session && !sample && desk.account === accountKey && !desk.error && desk.favorites.length);
   const feed = personalAvailable && (feedChoice?.account === accountKey ? feedChoice.value !== 'all' : true) ? 'favorite' : 'all';
   const visiblePosts = useMemo(() => homeFeed(feed === 'favorite' ? desk.posts : state.posts, newsFilter), [feed, desk.posts, state.posts, newsFilter]);
   const feedLoading = feed === 'favorite' ? desk.loading : state.loading;
