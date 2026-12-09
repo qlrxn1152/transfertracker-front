@@ -132,9 +132,7 @@ function AppRoutes() {
       setConnection({ message: '불러오는 중', state: '' });
 
       try {
-        const data = await getTeams(controller.signal, partial => {
-          if (!controller.signal.aborted) setTeams(partial);
-        });
+        const data = await getTeams(controller.signal);
         if (controller.signal.aborted) return;
         let clubs = data.teams;
         // Older deployed backend versions returned teams without league metadata.
@@ -272,7 +270,7 @@ function AppRoutes() {
           <Route path="/fixtures/:fixtureId" element={<FixturesPage teams={teams} />} />
           <Route path="/leagues" element={<LeaguesPage teams={teams} onPlayerOpen={openPlayer} />} />
           <Route path="/posts/:postId" element={<PostDetailPage sample={sample} teams={teams} onPlayerOpen={openPlayer} />} />
-          <Route path="/teams" element={<TeamsPage teams={teams} error={teamError} sample={sample} onPlayerOpen={openPlayer} />} />
+          <Route path="/teams" element={<TeamsPage teams={teams} error={teamError} sample={sample} onPlayerOpen={openPlayer} refreshKey={refreshKey} />} />
           <Route
             path="/teams/:teamId"
             element={
