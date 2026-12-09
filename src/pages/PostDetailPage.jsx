@@ -121,10 +121,8 @@ export default function PostDetailPage({ sample, teams = [], onPlayerOpen }) {
   const xUrl = !sample && source.handle && /^\d{1,30}$/.test(externalId)
     ? `https://x.com/${source.handle}/status/${externalId}`
     : null;
-  const team = teams.find(item => String(item.teamId) === String(post.teamId));
-  const teamName = team ? teamDisplayName(team) : post.teamName;
-  const playerId = post.playerId;
-  const playerName = post.playerName;
+  const relatedTeams = Array.isArray(post.teams) ? post.teams : post.teamName ? [{teamId: post.teamId, teamName: post.teamName}] : [];
+  const relatedPlayers = Array.isArray(post.players) ? post.players : post.playerName ? [{playerId: post.playerId, playerName: post.playerName}] : [];
   const readKey = `post:${post.postId ?? post.externalPostId ?? `${post.source}-${post.postCreatedAt}`}`;
 
   return (
@@ -148,16 +146,8 @@ export default function PostDetailPage({ sample, teams = [], onPlayerOpen }) {
       {photo && <figure className="post-detail-media"><img src={photo} alt={`${source.name} 게시물 첨부 이미지`} referrerPolicy="no-referrer" /></figure>}
       <footer className="post-detail-foot">
         <span>X 게시물</span>
-        {!presentations.length && teamName && (
-          <Link className="post-detail-team" to={team ? `/teams/${team.teamId}` : '/teams'}>
-            <i>{teamName.slice(0, 1)}{team && logoUrl(team.logoUrl) && <img src={team.logoUrl} alt="" referrerPolicy="no-referrer" />}</i>{teamName} 관련 팀 보기 →
-          </Link>
-        )}
-        {!presentations.length && playerName && (
-          <Link className="post-detail-player" to={playerId ? `/players?player=${playerId}` : '/players'}>
-            <i>P</i>{playerName} 선수 정보 보기 →
-          </Link>
-        )}
+        {relatedTeams.map(team => <Link key={team.teamId} className="post-detail-team" to={team.teamId ? `/teams/${team.teamId}` : '/teams'}><i>T</i>{team.teamNameKo || team.teamName} 관련 팀 보기 →</Link>)}
+        {relatedPlayers.map(player => <Link key={player.playerId} className="post-detail-player" to={player.playerId ? `/players?player=${player.playerId}` : '/players'}><i>P</i>{player.playerNameKo || player.playerName} 선수 정보 보기 →</Link>)}
         <ContentActions compact item={{ key: readKey, type: 'post', title: `${source.name} · ${content || '기자 소식'}`, summary: content || '', path: `/posts/${postId}` }} />
         {xUrl && <a href={xUrl} target="_blank" rel="noreferrer">X에서 원문 보기 ↗</a>}
       </footer>
