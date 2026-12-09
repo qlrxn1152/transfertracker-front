@@ -15,7 +15,7 @@ import NotificationsPage from './pages/NotificationsPage';
 import FixturesPage from './pages/FixturesPage';
 import LeaguesPage from './pages/LeaguesPage';
 import KakaoAuthCallbackPage from './pages/KakaoAuthCallbackPage';
-import { getTeams } from './api/client';
+import { getTeams, getLegacyTeamsByLeague } from './api/client';
 import { CORE_SERVER_LEAGUE_CODES, TEAM_COLLECTION_LEAGUES } from './constants';
 import { demo } from './demo';
 import { leagueName } from './utils';
@@ -132,14 +132,31 @@ function AppRoutes() {
       setConnection({ message: '불러오는 중', state: '' });
 
       try {
-        const data = await getTeams(controller.signal);
+        const data = await getTeams(controller.signal, partial => {
+          if (!controller.signal.aborted) setTeams(partial);
+        });
         if (controller.signal.aborted) return;
-        setTeams(data.teams);
+        let clubs = data.teams;
+        // Older deployed backend versions returned teams without league metadata.
+        // Resolve those using their original league endpoint, without losing usable clubs.
+        if (clubs.length && clubs.every(team => !team.leagueCode && !team.collectionLeagueCode && !team.collectionLeague)) {
+          const results = await Promise.allSettled(TEAM_COLLECTION_LEAGUES.map(([code]) =>
+            getLegacyTeamsByLeague(code, controller.signal).then(value => [code, value])
+          ));
+          const leagueById = new Map();
+          for (const result of results) {
+            if (result.status !== 'fulfilled') continue;
+            const [code, value] = result.value;
+            for (const club of value?.teams ?? []) leagueById.set(String(club.teamId), code);
+          }
+          clubs = clubs.map(club => ({ ...club, leagueCode: leagueById.get(String(club.teamId)) ?? club.leagueCode }));
+        }
+        if (controller.signal.aborted) return;
+        setTeams(clubs);
         setTeamError('');
         setConnection({ message: 'API 연결됨', state: 'online' });
       } catch (error) {
-        if (error.name !== 'AbortError') {
-          setTeams([]);
+        if (!controller.signal.aborted && error.name !== 'AbortError') {
           setTeamError(error.message);
           setConnection({ message: '일부 연결 실패', state: 'offline' });
         }
