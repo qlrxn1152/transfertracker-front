@@ -1,3 +1,5 @@
+import { POST_SOURCES } from '../constants.js';
+import { normalizePost, normalizePostsResponse, normalizeTeamDetail, collectTeams, buildPostPath } from './backendContract.js';
 import { normalizeTransferList, normalizePlayerTransferHistory, fetchPlayerTransferHistory } from './transferResponse.js';
 import { normalizePlayer, normalizePlayersResponse } from './playerResponse.js';
 import { authSession, HttpError, isLegacyPlatform } from './authSession';
@@ -79,9 +81,8 @@ export function getPlayers({ page, keyWord, leagueCode, teamId }, signal) {
   return getJson(`/api/players?${params}`, signal).then(normalizePlayersResponse);
 }
 
-export const getTeams = signal => getJson('/api/teams', signal);
-export const getTeamsByLeague = (leagueCode, signal) =>
-  getJson(`/api/teams/collection/league?leagueCode=${encodeURIComponent(leagueCode)}`, signal);
+export const getTeams = signal => collectTeams(getJson, {}, signal);
+export const getTeamsByLeague = (leagueCode, signal) => collectTeams(getJson, { leagueCode }, signal);
 
 // Fixture API는 경기 결과를 프론트에서 추정하지 않고, 서버가 저장한 최신
 // 상태·점수만 그대로 사용한다. date는 백엔드 조회 정책과 동일하게 KST 날짜다.
@@ -137,29 +138,6 @@ export const getLeagueStandings = ({ leagueCode, season }, signal) => {
   return getJson(`/api/standings?${params}`, signal);
 };
 
-function normalizePost(post, fallbackSource = '') {
-  if (!post || typeof post !== 'object') return post;
-
-  return {
-    ...post,
-    source: post.source ?? post.journalist ?? post.sourcer ?? fallbackSource,
-    content: post.content ?? post.postContent ?? '',
-    photoUrl: post.photoUrl ?? post.postPhotoUrl ?? null,
-    postCreatedAt: post.postCreatedAt ?? post.contentCreatedAt ?? post.createdAt ?? post.publishedAt ?? null
-  };
-}
-
-function normalizePostsResponse(response, fallbackSource = '') {
-  if (!response || typeof response !== 'object') return response;
-
-  return {
-    ...response,
-    posts: Array.isArray(response.posts)
-      ? response.posts.map(post => normalizePost(post, fallbackSource))
-      : response.posts
-  };
-}
-
 function normalizeFavoriteTeamsResponse(response) {
   if (!response || typeof response !== 'object') return response;
 
@@ -182,25 +160,19 @@ function normalizeFollowedJournalistPostsResponse(response) {
   };
 }
 
-export const getTeamDetail = (teamId, signal) => getJson(`/api/teams/${teamId}/detail`, signal)
-  .then(response => ({ ...response, posts: normalizePostsResponse(response?.posts) }));
+export const getTeamDetail = (teamId, signal) => getJson(`/api/teams/${encodeURIComponent(teamId)}/detail`, signal)
+  .then(normalizeTeamDetail);
 
-export const getPostSources = signal => getJson('/api/posts/sources', signal);
+export const getPostSources = async () => ({ sources: POST_SOURCES });
 
-export const getPosts = (signal, page = 0) =>
-  getJson(`/api/posts?page=${page}`, signal).then(normalizePostsResponse);
+export const searchPosts = (filters, signal, page = 0) =>
+  getJson(buildPostPath(filters, page), signal).then(response => normalizePostsResponse(response, filters?.journalist));
 
-export const getTransferPosts = (signal, page = 0) =>
-  getJson(`/api/posts/transfers?page=${page}`, signal).then(normalizePostsResponse);
-export const getPostsBySource = (source, signal, page = 0) =>
-  getJson(`/api/posts/journalists/${encodeURIComponent(source)}?page=${page}`, signal)
-    .then(response => normalizePostsResponse(response, source));
-
-export const getPostsByTeam = (teamId, signal, page = 0) =>
-  getJson(`/api/posts/teams/${teamId}?page=${page}`, signal).then(normalizePostsResponse);
-
-export const getPostsByPlayer = (playerId, signal, page = 0) =>
-  getJson(`/api/posts/players/${playerId}?page=${page}`, signal).then(normalizePostsResponse);
+export const getPosts = (signal, page = 0) => searchPosts({}, signal, page);
+export const getTransferPosts = (signal, page = 0) => searchPosts({ transferRelated: true }, signal, page);
+export const getPostsBySource = (journalist, signal, page = 0) => searchPosts({ journalist }, signal, page);
+export const getPostsByTeam = (teamId, signal, page = 0) => searchPosts({ teamId }, signal, page);
+export const getPostsByPlayer = (playerId, signal, page = 0) => searchPosts({ playerId }, signal, page);
 
 export const getPost = (postId, signal) => getJson(`/api/posts/${postId}`, signal)
   .then(response => {

@@ -7,6 +7,7 @@ import {
   getPosts,
   getTransferPosts,
   getPostsBySource,
+  searchPosts,
   getPostsByTeam,
   unfollowJournalist
 } from '../api/client';
@@ -196,14 +197,13 @@ export default function PostsPage({ sample, teams, selectedTeamId, onSelectedTea
             : allSamplePosts.filter(post => post.source === sourceFilter);
 
           response = samplePage(typeFilter === 'transfer' ? filteredSamplePosts.filter(post => postTransferFlag(post) === true) : filteredSamplePosts, page);
-        } else if (teamMode) {
-          response = normalizePage(await getPostsByTeam(selectedTeamId, controller.signal, page));
-        } else if (sourceFilter === 'all') {
-          response = normalizePage(await (typeFilter === 'transfer' ? getTransferPosts(controller.signal, page) : getPosts(controller.signal, page)));
         } else {
-          response = normalizePage(await getPostsBySource(sourceFilter, controller.signal, page), sourceFilter);
+          response = normalizePage(await searchPosts({
+            teamId: teamMode && selectedTeamId !== 'all' ? selectedTeamId : undefined,
+            journalist: sourceFilter !== 'all' ? sourceFilter : undefined,
+            transferRelated: typeFilter === 'transfer' ? true : undefined
+          }, controller.signal, page));
         }
-
         if (!controller.signal.aborted) setPageData(response);
       } catch (nextError) {
         if (nextError.name !== 'AbortError') {
