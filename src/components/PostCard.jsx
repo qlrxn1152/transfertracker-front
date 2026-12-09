@@ -65,6 +65,8 @@ function postCopy(post) {
 
 export default function PostCard({ post, sourceProfile, sample, onRead, onPlayerOpen }) {
   const navigate = useNavigate();
+  const relatedTeams = Array.isArray(post.teams) ? post.teams : post.teamName ? [{teamId: post.teamId, teamName: post.teamName}] : [];
+  const relatedPlayers = Array.isArray(post.players) ? post.players : post.playerName ? [{playerId: post.playerId, playerName: post.playerName}] : [];
   const source = sourceProfile || fallbackSource(post);
   const readKey = `post:${post.postId ?? post.externalPostId ?? `${post.source}-${post.postCreatedAt}`}`;
   const [read, setRead] = useState(() => isPostRead(readKey));
@@ -164,27 +166,11 @@ export default function PostCard({ post, sourceProfile, sample, onRead, onPlayer
         {summary && <p className="post-content">{summary}</p>}
       </div>
 
-      {!presentation && (post.teamName || post.playerName) && (
+      {(relatedTeams.length > 0 || relatedPlayers.length > 0) && (
         <div className="post-related" aria-label="관련 대상">
           <span>관련</span>
-          {post.teamName && (
-            post.teamId ? (
-              <Link to={`/teams/${post.teamId}`} className="post-related-chip team">
-                <i aria-hidden="true">T</i>{post.teamName}
-              </Link>
-            ) : <span className="post-related-chip team"><i aria-hidden="true">T</i>{post.teamName}</span>
-          )}
-          {post.playerName && (
-            post.playerId ? (
-              <button
-                type="button"
-                className="post-related-chip player"
-                onClick={() => onPlayerOpen?.(Number(post.playerId))}
-              >
-                <i aria-hidden="true">P</i>{post.playerName}
-              </button>
-            ) : <span className="post-related-chip player"><i aria-hidden="true">P</i>{post.playerName}</span>
-          )}
+          {relatedTeams.map(team => <Link key={team.teamId} to={team.teamId ? `/teams/${team.teamId}` : '/teams'} className="post-related-chip team"><i aria-hidden="true">T</i>{team.teamNameKo || team.teamName}</Link>)}
+          {relatedPlayers.map(player => <Link key={player.playerId} to={player.playerId ? `/players?player=${player.playerId}` : '/players'} className="post-related-chip player"><i aria-hidden="true">P</i>{player.playerNameKo || player.playerName}</Link>)}
         </div>
       )}
 

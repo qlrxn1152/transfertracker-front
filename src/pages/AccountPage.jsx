@@ -3,20 +3,16 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   addFavoriteTeams,
   deleteFavoriteTeam,
-  getFollowedJournalistPosts,
-  getFollowedJournalists,
   getFollowedPlayers,
   getFavoriteTeams,
   getKakaoLoginUrl,
   loginMember,
   signUpMember,
-  unfollowJournalist,
   unfollowPlayer
 } from '../api/client';
 import FcmTestPanel from '../components/FcmTestPanel';
 import PostPushSettings from '../components/PostPushSettings';
 import { trackAnalyticsEvent } from '../firebase/analytics';
-import { POST_SOURCES } from '../constants';
 import { logoUrl, photoUrl, teamDisplayName, leagueName, teamLeague } from '../utils';
 import { isPostRead, markPostRead } from '../utils/clientStore';
 import './AccountPage.css';
@@ -39,9 +35,6 @@ export default function AccountPage({ mode, teams, session, onSessionChange, pla
   const [posts, setPosts] = useState([]);
   const [selectedTeamId, setSelectedTeamId] = useState('');
   const [teamQuery,setTeamQuery] = useState('');
-  const [journalists, setJournalists] = useState([]);
-  const [journalistPosts, setJournalistPosts] = useState([]);
-  const [journalistLoading, setJournalistLoading] = useState(false);
   const [newOnly, setNewOnly] = useState(false);
   const [readRevision, setReadRevision] = useState(0);
   const returnTo = typeof location.state?.returnTo === 'string' && location.state.returnTo.startsWith('/')
@@ -85,42 +78,6 @@ export default function AccountPage({ mode, teams, session, onSessionChange, pla
     return () => controller.abort();
   }, [mode, onSessionChange, session?.accessToken, playerFollowRefresh]);
 
-  useEffect(() => {
-    if (mode !== 'account' || !session?.accessToken) return undefined;
-
-    const controller = new AbortController();
-    setJournalistLoading(true);
-
-    Promise.all([
-      getFollowedJournalists(session.accessToken, controller.signal),
-      getFollowedJournalistPosts(session.accessToken, controller.signal)
-    ])
-      .then(([following, postsResponse]) => {
-        const followed = Array.isArray(following?.memberFollowJournalists)
-          ? following.memberFollowJournalists
-          : [];
-        const posts = Array.isArray(postsResponse?.allJournalistsPosts)
-          ? postsResponse.allJournalistsPosts.flatMap(page => Array.isArray(page?.posts) ? page.posts : [])
-          : [];
-
-        setJournalists(followed);
-        setJournalistPosts(posts
-          .map(post => ({
-            ...post,
-            source: post.source || post.journalist || post.sourcer,
-            postCreatedAt: post.postCreatedAt || post.contentCreatedAt || null
-          }))
-          .sort((a, b) => (Date.parse(b.postCreatedAt) || 0) - (Date.parse(a.postCreatedAt) || 0)));
-      })
-      .catch(error => {
-        if (error.name !== 'AbortError') setStatus(error.message || '팔로우한 기자 소식을 불러오지 못했습니다.');
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) setJournalistLoading(false);
-      });
-
-    return () => controller.abort();
-  }, [mode, session?.accessToken]);
 
   const availableTeams = useMemo(() => teams
     .filter(team => !favorites.some(favorite => String(favorite.teamId) === String(team.teamId)))
@@ -234,36 +191,6 @@ export default function AccountPage({ mode, teams, session, onSessionChange, pla
     }
   }
 
-  async function removeJournalist(journalist) {
-    if (!session?.accessToken) return;
-    setLoading(true);
-    setStatus('');
-    try {
-      await unfollowJournalist(session.accessToken, journalist);
-      trackAnalyticsEvent('journalist_unfollowed');
-      setJournalists(current => current.filter(item => item.journalist !== journalist));
-      setJournalistPosts(current => current.filter(post => post.source !== journalist));
-    } catch (error) {
-      setStatus(error.message || '기자 팔로우를 해제하지 못했습니다.');
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  function journalistProfile(value) {
-    const code = typeof value === 'object' ? value?.journalist : value;
-    const fallback = POST_SOURCES.find(source => source.code === code);
-
-    return {
-      ...(fallback || {
-      code,
-      name: String(code || '').replaceAll('_', ' '),
-      initials: String(code || 'X').split('_').map(part => part[0]).join('').slice(0, 2)
-      }),
-      name: typeof value === 'object' && value?.displayName ? value.displayName : fallback?.name || String(code || '').replaceAll('_', ' ')
-    };
-  }
-
   if (mode === 'account') {
     if (!session) {
       return (
@@ -281,7 +208,7 @@ export default function AccountPage({ mode, teams, session, onSessionChange, pla
           <p className="eyebrow">MY TRANSFER DESK</p>
           <h1>{session.loginId}님의 관심 목록</h1>
           <p>관심 팀·선수와 관련 기자 소식을 한곳에서 확인합니다. <span className="account-grade">{session.memberGrade || 'USER'}</span></p>
-        <div className="account-overview-counts"><a href="#favorite-teams"><strong>{favorites.length}</strong><span>관심 팀</span></a><a href="#favorite-players"><strong>{favoritePlayers.length}</strong><span>관심 선수</span></a><a href="#followed-journalists"><strong>{journalists.length}</strong><span>팔로우 기자</span></a></div>
+        <div className="account-overview-counts"><a href="#favorite-teams"><strong>{favorites.length}</strong><span>관심 팀</span></a><a href="#favorite-players"><strong>{favoritePlayers.length}</strong><span>관심 선수</span></a></div>
           <button type="button" className="account-view-settings" onClick={() => window.dispatchEvent(new Event("veyro:open-preferences"))}>보기 설정</button>
         </header>
 
@@ -386,52 +313,6 @@ export default function AccountPage({ mode, teams, session, onSessionChange, pla
           </div>
         </section>
 
-        <section className="account-card" id="followed-journalists">
-          <div className="account-card-head">
-            <div>
-              <h2>팔로우한 기자</h2>
-              <p>팔로우한 기자가 새 게시물을 등록하면 이 브라우저로 알림을 보냅니다.</p>
-            </div>
-            <Link className="account-inline-link" to="/posts">기자 찾기 →</Link>
-          </div>
-          <div className="account-journalist-grid">
-            {journalists.map(item => {
-              const profile = journalistProfile(item);
-              return (
-                <article key={item.journalist} className="account-journalist">
-                  <span>{profile.initials}</span>
-                  <strong>{profile.name}</strong>
-                  <button type="button" disabled={loading} onClick={() => removeJournalist(item.journalist)}>해제</button>
-                </article>
-              );
-            })}
-            {!journalistLoading && !journalists.length && <p className="account-muted">아직 팔로우한 기자가 없습니다.</p>}
-          </div>
-        </section>
-
-        <section className="account-card">
-          <div className="account-card-head">
-            <div><h2>팔로우 기자 최신 소식</h2><p>구독 중인 기자들의 최근 게시물을 모아봅니다.</p></div>
-            <Link className="account-inline-link" to="/posts">전체 기자 소식 →</Link>
-          </div>
-          <div className="account-post-list">
-            {journalistPosts.slice(0, 12).map(post => {
-              const profile = journalistProfile(post.source);
-              return (
-                <Link key={`${post.source}-${post.postId}`} to="/posts">
-                  <strong>{post.content || '내용이 없습니다.'}</strong>
-                  <span className="account-post-related">
-                    <span className="account-post-team-logo" aria-hidden="true">{profile.initials}</span>
-                    <span>{profile.name}</span>
-                    <small>팔로우 중</small>
-                  </span>
-                </Link>
-              );
-            })}
-            {!journalistLoading && !journalistPosts.length && <p className="account-muted">팔로우한 기자의 새 소식이 없습니다.</p>}
-            {journalistLoading && <p className="account-muted">팔로우한 기자 소식을 불러오는 중입니다.</p>}
-          </div>
-        </section>
         {session.memberGrade === 'ADMIN' && <FcmTestPanel
           accessToken={session.accessToken}
           memberId={session.memberId}

@@ -1,11 +1,4 @@
-import { useEffect, useState } from 'react';
-import {
-  publishNotificationTestPost,
-  publishJournalistNotificationTest,
-  registerFcmToken,
-  removeNotificationTestPosts,
-  syncPosts
-} from '../api/client';
+import { registerFcmToken, syncPosts } from '../api/client';
 import { requestFcmToken } from '../firebase/messaging';
 import { trackAnalyticsEvent } from '../firebase/analytics';
 
@@ -46,18 +39,8 @@ export default function FcmTestPanel({ accessToken, memberId, isAdmin = false, f
   const [status, setStatus] = useState('알림 권한 상태를 확인하는 중입니다.');
   const [issuing, setIssuing] = useState(false);
   const [registering, setRegistering] = useState(false);
-  const [testTeamId, setTestTeamId] = useState('');
-  const [publishingTest, setPublishingTest] = useState(false);
-  const [journalistPostId, setJournalistPostId] = useState('');
-  const [publishingJournalistTest, setPublishingJournalistTest] = useState(false);
-  const [removingTests, setRemovingTests] = useState(false);
   const [syncingOrnstein, setSyncingOrnstein] = useState(false);
 
-  useEffect(() => {
-    if (!testTeamId && favoriteTeams.length) {
-      setTestTeamId(String(favoriteTeams[0].teamId));
-    }
-  }, [favoriteTeams, testTeamId]);
 
   async function saveToken(value) {
     if (!accessToken || !memberId || !value) return;
@@ -129,65 +112,13 @@ export default function FcmTestPanel({ accessToken, memberId, isAdmin = false, f
     }
   }
 
-  async function handlePublishTestPost() {
-    if (!accessToken || !testTeamId) return;
-
-    setPublishingTest(true);
-    try {
-      await publishNotificationTestPost(accessToken, testTeamId);
-      trackAnalyticsEvent('admin_push_test_published');
-      setStatus('테스트 게시물을 발행했습니다. 이 페이지를 열어 둔 상태에서 잠시 뒤 수신 메시지를 확인해 주세요.');
-    } catch (error) {
-      setStatus(`테스트 게시물 발행 실패: ${error.message}`);
-    } finally {
-      setPublishingTest(false);
-    }
-  }
-
-  async function handleRemoveTestPosts() {
-    if (!accessToken || !window.confirm('푸시 수신 확인용 테스트 게시물만 모두 삭제할까요? 실제 기자 게시물은 삭제되지 않습니다.')) {
-      return;
-    }
-
-    setRemovingTests(true);
-    try {
-      const removed = await removeNotificationTestPosts(accessToken);
-      trackAnalyticsEvent('admin_push_test_cleaned', { removed_count: removed || 0 });
-      setStatus(`테스트 게시물 ${removed || 0}건을 정리했습니다.`);
-    } catch (error) {
-      setStatus(`테스트 게시물 정리 실패: ${error.message}`);
-    } finally {
-      setRemovingTests(false);
-    }
-  }
-
-  async function handlePublishJournalistTest() {
-    if (!accessToken || !journalistPostId) return;
-
-    if (!window.confirm('해당 기자를 팔로우한 모든 계정에 실제 푸시 알림을 보냅니다. 계속할까요?')) {
-      return;
-    }
-
-    setPublishingJournalistTest(true);
-    try {
-      await publishJournalistNotificationTest(accessToken, journalistPostId);
-      trackAnalyticsEvent('admin_journalist_push_test_published');
-      setStatus(`기자 게시물 #${journalistPostId}의 팔로워 푸시 발송을 요청했습니다.`);
-    } catch (error) {
-      setStatus(`기자 팔로워 푸시 발송 실패: ${error.message}`);
-    } finally {
-      setPublishingJournalistTest(false);
-    }
-  }
-
   async function handleOrnsteinSync() {
     if (!accessToken) return;
 
     setSyncingOrnstein(true);
     try {
-      const result = await syncPosts(accessToken, 'DAVID_ORNSTEIN');
-      const count = Array.isArray(result?.posts) ? result.posts.length : 0;
-      setStatus(`온스테인 게시물 ${count}건을 동기화했습니다.`);
+      await syncPosts(accessToken, 'DAVID_ORNSTEIN');
+      setStatus('온스테인 게시물 동기화 요청이 완료되었습니다.');
     } catch (error) {
       setStatus(`온스테인 게시물 동기화 실패: ${error.message}`);
     } finally {
@@ -223,49 +154,8 @@ export default function FcmTestPanel({ accessToken, memberId, isAdmin = false, f
           <span className="fcm-linked-state">{registering ? '계정에 연결 중...' : '이 기기의 푸시 수신 준비가 완료됐습니다.'}</span>
         </div>
       )}
-      {isAdmin && token && (
+      {isAdmin && (
         <div className="fcm-admin-test">
-          <div>
-            <strong>관리자 발송 점검</strong>
-            <p>선택한 관심 팀에 테스트 게시물을 연결해 실제 푸시 발송 흐름을 확인합니다.</p>
-          </div>
-          {favoriteTeams.length ? (
-            <div className="fcm-admin-test-actions">
-              <select value={testTeamId} onChange={event => setTestTeamId(event.target.value)}>
-                {favoriteTeams.map(team => <option key={team.teamId} value={team.teamId}>{team.teamName}</option>)}
-              </select>
-              <button type="button" className="account-primary" onClick={handlePublishTestPost} disabled={publishingTest}>
-                {publishingTest ? '테스트 발행 중...' : '테스트 게시물 발행'}
-              </button>
-              <button type="button" className="fcm-cleanup-button" onClick={handleRemoveTestPosts} disabled={removingTests}>
-                {removingTests ? '정리 중...' : '테스트 게시물 정리'}
-              </button>
-            </div>
-          ) : <p>먼저 관심 팀을 하나 이상 추가해 주세요.</p>}
-          <div className="fcm-admin-test">
-            <div>
-              <strong>기자 팔로워 발송 점검</strong>
-              <p>X API를 호출하지 않습니다. Railway DB에 직접 넣은 기자 게시물의 PK를 입력하면 해당 기자 팔로워에게만 실제 푸시를 보냅니다.</p>
-            </div>
-            <div className="fcm-admin-test-actions">
-              <input
-                type="number"
-                min="1"
-                inputMode="numeric"
-                placeholder="기자 게시물 PK"
-                value={journalistPostId}
-                onChange={event => setJournalistPostId(event.target.value)}
-              />
-              <button
-                type="button"
-                className="account-primary"
-                onClick={handlePublishJournalistTest}
-                disabled={!journalistPostId || publishingJournalistTest}
-              >
-                {publishingJournalistTest ? '발송 요청 중...' : '기자 팔로워에게 테스트 발송'}
-              </button>
-            </div>
-          </div>
           {import.meta.env.DEV && (
             <div className="fcm-admin-test">
               <div>

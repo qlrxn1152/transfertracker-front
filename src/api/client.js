@@ -149,17 +149,6 @@ function normalizeFavoriteTeamsResponse(response) {
   };
 }
 
-function normalizeFollowedJournalistPostsResponse(response) {
-  if (!response || typeof response !== 'object') return response;
-
-  return {
-    ...response,
-    allJournalistsPosts: Array.isArray(response.allJournalistsPosts)
-      ? response.allJournalistsPosts.map(page => normalizePostsResponse(page))
-      : response.allJournalistsPosts
-  };
-}
-
 export const getTeamDetail = (teamId, signal) => getJson(`/api/teams/${encodeURIComponent(teamId)}/detail`, signal)
   .then(normalizeTeamDetail);
 
@@ -223,22 +212,6 @@ export const unfollowPlayer = (token, playerId) => request('/api/members/me/play
   body: JSON.stringify({ playerId: Number(playerId) })
 });
 
-export const getFollowedJournalists = (token, signal) =>
-  request('/api/members/me/journalists/following', { token, signal });
-export const followJournalist = (token, journalist) => request('/api/members/me/journalists/follow', {
-  method: 'POST',
-  token,
-  body: JSON.stringify({ journalist })
-});
-export const unfollowJournalist = (token, journalist) => request('/api/members/me/journalists/follow', {
-  method: 'DELETE',
-  token,
-  body: JSON.stringify({ journalist })
-});
-export const getFollowedJournalistPosts = (token, signal, page = 0) =>
-  request(`/api/members/me/journalists/posts?page=${page}`, { token, signal })
-    .then(normalizeFollowedJournalistPostsResponse);
-
 // FCM 토큰은 로그인한 회원에게 귀속된다. 백엔드는 관심 팀에 새 게시물이
 // 연결될 때 이 토큰으로 실제 알림을 보낸다.
 export const registerFcmToken = (token, fcmToken) => request('/api/members/me/fcm-tokens', {
@@ -247,26 +220,9 @@ export const registerFcmToken = (token, fcmToken) => request('/api/members/me/fc
   body: JSON.stringify({ platform: 'WEB', token: fcmToken })
 });
 
-// 운영자만 호출 가능한 실제 FCM 흐름 점검용 게시물 발행 API입니다.
-export const publishNotificationTestPost = (token, teamId) => request(
-  `/external/api/posts/notification-test/${encodeURIComponent(teamId)}`,
-  { method: 'POST', token }
-);
-
-// 운영자가 DB에 이미 저장된 기자 게시물의 팔로워 푸시만 점검할 때 사용합니다.
-export const publishJournalistNotificationTest = (token, postId) => request(
-  `/external/api/posts/notification-test/journalist/${encodeURIComponent(postId)}`,
-  { method: 'POST', token }
-);
-
-export const removeNotificationTestPosts = token => request('/external/api/posts/notification-test', {
-  method: 'DELETE',
-  token
-});
-
 // 개발 환경 관리자용: 선택한 기자의 최신 게시물을 동기화한다.
 export const syncPosts = (token, source) => request(
-  `/external/api/posts/${encodeURIComponent(source)}`,
+  `/api/admin/sync/post/${encodeURIComponent(source)}`,
   {
     method: 'POST',
     token

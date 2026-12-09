@@ -1,15 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
-  followJournalist,
-  getFollowedJournalists,
   getPostSources,
-  getPosts,
-  getTransferPosts,
-  getPostsBySource,
-  searchPosts,
-  getPostsByTeam,
-  unfollowJournalist
+  searchPosts
 } from '../api/client';
 import { demo } from '../demo';
 import { POST_SOURCES } from '../constants';
@@ -116,9 +109,6 @@ export default function PostsPage({ sample, teams, selectedTeamId, onSelectedTea
   const [query, setQuery] = useState(() => new URLSearchParams(location.search).get('q') || '');
   const [page, setPage] = useState(0);
   const [sources, setSources] = useState(() => normalizeSources(POST_SOURCES));
-  const [followingCodes, setFollowingCodes] = useState([]);
-  const [followBusyCode, setFollowBusyCode] = useState('');
-  const [followStatus, setFollowStatus] = useState('');
   const [unreadOnly, setUnreadOnly] = useState(false);
   const [readRefresh, setReadRefresh] = useState(0);
   const teamMode = selectedTeamId !== 'all';
@@ -151,31 +141,10 @@ export default function PostsPage({ sample, teams, selectedTeamId, onSelectedTea
     return () => controller.abort();
   }, [sample]);
 
-  useEffect(() => {
-    if (!session?.accessToken || sample) {
-      setFollowingCodes([]);
-      setFollowStatus('');
-      return undefined;
-    }
-
-    const controller = new AbortController();
-    setFollowStatus('');
-    getFollowedJournalists(session.accessToken, controller.signal)
-      .then(data => setFollowingCodes(
-        Array.isArray(data?.memberFollowJournalists)
-          ? data.memberFollowJournalists.map(item => item.journalist)
-          : []
-      ))
-      .catch(error => {
-        if (error.name !== 'AbortError') setFollowStatus('팔로우 상태를 불러오지 못했습니다.');
-      });
-
-    return () => controller.abort();
-  }, [sample, session?.accessToken]);
 
   useEffect(() => {
     setPage(0);
-  }, [sample, selectedTeamId, sourceFilter, typeFilter]);
+  }, [sample, selectedTeamId, sourceFilter, typeFilter, query]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -201,7 +170,8 @@ export default function PostsPage({ sample, teams, selectedTeamId, onSelectedTea
           response = normalizePage(await searchPosts({
             teamId: teamMode && selectedTeamId !== 'all' ? selectedTeamId : undefined,
             journalist: sourceFilter !== 'all' ? sourceFilter : undefined,
-            transferRelated: typeFilter === 'transfer' ? true : undefined
+            transferRelated: typeFilter === 'transfer' ? true : undefined,
+            keyword: query.trim() || undefined
           }, controller.signal, page));
         }
         if (!controller.signal.aborted) setPageData(response);
@@ -217,7 +187,7 @@ export default function PostsPage({ sample, teams, selectedTeamId, onSelectedTea
 
     load();
     return () => controller.abort();
-  }, [sample, teamMode, selectedTeamId, sourceFilter, typeFilter, page, teams]);
+  }, [sample, teamMode, selectedTeamId, sourceFilter, typeFilter, page, teams, query]);
 
   const filtered = useMemo(() => pageData.posts
     .filter(post => typeFilter === 'all' || (!sample && !teamMode && sourceFilter === 'all') || postTransferFlag(post) === true)
@@ -268,42 +238,6 @@ export default function PostsPage({ sample, teams, selectedTeamId, onSelectedTea
     changeSource('all');
   }
 
-  function requestLoginForFollow(source) {
-    navigate('/login', {
-      state: {
-        returnTo: `${location.pathname}${location.search}`,
-        followJournalist: source.code,
-        journalistName: source.name
-      }
-    });
-  }
-
-  async function toggleFollow(source) {
-    if (!session?.accessToken) {
-      requestLoginForFollow(source);
-      return;
-    }
-
-    const followed = followingCodes.includes(source.code);
-    setFollowBusyCode(source.code);
-    setFollowStatus('');
-    try {
-      if (followed) {
-        await unfollowJournalist(session.accessToken, source.code);
-        setFollowingCodes(current => current.filter(code => code !== source.code));
-        trackAnalyticsEvent('journalist_unfollowed', { journalist: source.code });
-      } else {
-        await followJournalist(session.accessToken, source.code);
-        setFollowingCodes(current => [...new Set([...current, source.code])]);
-        trackAnalyticsEvent('journalist_followed', { journalist: source.code });
-      }
-    } catch (error) {
-      setFollowStatus(error.message || '기자 팔로우 설정을 변경하지 못했습니다.');
-    } finally {
-      setFollowBusyCode('');
-    }
-  }
-
   return (
     <section className="journal-page">
       <header className="journal-head">
@@ -332,42 +266,7 @@ export default function PostsPage({ sample, teams, selectedTeamId, onSelectedTea
           ))}
         </div>
 
-        {!sample && (
-          <details className={`journal-follow-disclosure ${location.state?.followJournalist ? 'is-returned' : ''}`} open={Boolean(location.state?.followJournalist)}>
-            <summary>기자 팔로우 관리 <span>{followingCodes.length ? `${followingCodes.length}명 팔로우 중` : '새 소식 알림 설정'}</span></summary>
-            <section className="journal-follow-panel">
-              <div className="journal-follow-copy">
-                <p className="eyebrow">REPORTER ALERT</p>
-                <h2>기자 팔로우</h2>
-                <p>{session
-                  ? '팔로우한 기자가 새 게시물을 등록하면 이 브라우저로 알림을 보냅니다.'
-                  : '로그인하면 신뢰하는 기자를 팔로우하고 새 소식 알림을 받을 수 있어요.'}</p>
-              </div>
-              <div className="journal-follow-list">
-                {sources.map(source => {
-                  const followed = followingCodes.includes(source.code);
-                  const busy = followBusyCode === source.code;
-                  return (
-                    <article className="journal-follow-source" key={source.code}>
-                      <JournalistAvatar source={source} className="journal-follow-avatar" />
-                      <strong>{source.name}</strong>
-                      <button
-                        type="button"
-                        className={followed ? 'following' : ''}
-                        onClick={() => toggleFollow(source)}
-                        disabled={busy}
-                        autoFocus={location.state?.followJournalist === source.code}
-                      >
-                        {busy ? '처리 중...' : followed ? '팔로우 중' : '팔로우'}
-                      </button>
-                    </article>
-                  );
-                })}
-              </div>
-              {followStatus && <p className="journal-follow-status" role="status">{followStatus}</p>}
-            </section>
-          </details>
-        )}
+
 
         <div className="journal-filter-row">
           <label className="journal-team-select">
@@ -453,16 +352,7 @@ export default function PostsPage({ sample, teams, selectedTeamId, onSelectedTea
             <h2>{currentSource.name}</h2>
             <p>{currentSource.handle ? `@${currentSource.handle}` : '기자 소식'} · 최신 게시물을 시간순으로 확인합니다.</p>
           </div>
-          <button
-            type="button"
-            className={followingCodes.includes(currentSource.code) ? 'following' : ''}
-            disabled={followBusyCode === currentSource.code}
-            onClick={() => toggleFollow(currentSource)}
-          >
-            {followBusyCode === currentSource.code
-              ? '처리 중...'
-              : followingCodes.includes(currentSource.code) ? '팔로우 중' : '팔로우'}
-          </button>
+
         </section>
       )}
 
@@ -471,7 +361,7 @@ export default function PostsPage({ sample, teams, selectedTeamId, onSelectedTea
           <strong>{selectedTeam ? teamDisplayName(selectedTeam) : currentSource?.name || '전체 소식'}</strong>
           <span>{loading
             ? '불러오는 중'
-            : `${filtered.length}건 표시 · 읽지 않은 소식 ${unreadCount}건 · ${page + 1} / ${Math.max(pageData.totalPageCount, 1)} 페이지`}</span>
+            : `${filtered.length}건 표시 · 읽지 않은 소식 ${unreadCount}건 · ${page + 1} 페이지`}</span>
         </div>
       </div>
 
