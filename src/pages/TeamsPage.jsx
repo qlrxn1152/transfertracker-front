@@ -5,7 +5,7 @@ import { fixtureTeamMeta } from '../utils/fixtureTeam.js';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getFixtures, getLeagueStandings, getPlayer, getPlayerRankings, getPlayerSeasonStatistics } from '../api/client';
-import { LEAGUE_GROUPS, STANDING_LEAGUE_CODES, TEAM_COLLECTION_LEAGUES } from '../constants';
+import { LEAGUE_GROUPS, STANDING_LEAGUE_CODES, TEAM_COLLECTION_LEAGUES, OTHER_LEAGUE } from '../constants';
 import { logoUrl, photoUrl, teamDisplayName, teamLeague, text } from '../utils';
 
 const INITIALS = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
@@ -205,14 +205,16 @@ export default function TeamsPage({ teams, error, sample, onPlayerOpen }) {
   const [search, setSearch] = useState('');
   const [expandedGroup, setExpandedGroup] = useState('CORE');
 
-  const teamPool = useMemo(() => teams.filter(team => TEAM_COLLECTION_LEAGUES.some(([code]) => code === teamLeague(team))), [teams]);
+  const allLeagueOptions = [...TEAM_COLLECTION_LEAGUES, OTHER_LEAGUE];
+  const teamPool = teams;
+  const groupCode = team => TEAM_COLLECTION_LEAGUES.some(([code]) => code === teamLeague(team)) ? teamLeague(team) : OTHER_LEAGUE[0];
   const counts = useMemo(() => {
-    const result = new Map(TEAM_COLLECTION_LEAGUES.map(([code]) => [code, 0]));
+    const result = new Map(allLeagueOptions.map(([code]) => [code, 0]));
 
     for (const team of teamPool) {
       result.set(
-        teamLeague(team),
-        (result.get(teamLeague(team)) || 0) + 1
+        groupCode(team),
+        (result.get(groupCode(team)) || 0) + 1
       );
     }
 
@@ -220,11 +222,10 @@ export default function TeamsPage({ teams, error, sample, onPlayerOpen }) {
   }, [teamPool]);
 
   const filtered = teamPool.filter(item =>
-    (leagueFilter === 'all' || teamLeague(item) === leagueFilter)
+    (leagueFilter === 'all' || groupCode(item) === leagueFilter)
     && [item.teamName, item.teamNameKo].some(name => matchesClubSearch(name, search))
   );
 
-  const allLeagueOptions = TEAM_COLLECTION_LEAGUES;
   const order = leagueFilter === 'all'
     ? allLeagueOptions
     : allLeagueOptions.filter(([code]) => code === leagueFilter);
@@ -321,7 +322,7 @@ export default function TeamsPage({ teams, error, sample, onPlayerOpen }) {
       <div className="league-groups">
         {order.map(([code, name, country]) => {
           const clubs = filtered
-            .filter(item => teamLeague(item) === code)
+            .filter(item => groupCode(item) === code)
             .sort(
               (a, b) =>
                 teamDisplayName(a).localeCompare(

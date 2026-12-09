@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { getTeamDetail, getTransfers } from '../api/client';
+import { getTeamDetail, getTransfers, getPostsByTeam } from '../api/client';
 import TeamMatchesPanel from '../components/TeamMatchesPanel';
 import TeamNotificationCard from '../components/TeamNotificationCard';
 import ContentActions from '../components/ContentActions';
@@ -145,17 +145,21 @@ export default function TeamDetailPage({ sample, teams, session, onSelectTeamPos
             || move.outTeamName === selected.teamName
           );
         } else {
-          const [detailResult, transferResult] = await Promise.allSettled([
+          const [detailResult, transferResult, postsResult] = await Promise.allSettled([
             getTeamDetail(id, controller.signal),
             getTransfers(
               { page: 0, keyWord: '', leagueCode: '', teamId: id },
               controller.signal
-            )
+            ),
+            getPostsByTeam(id, controller.signal)
           ]);
 
           if (detailResult.status !== 'fulfilled') throw detailResult.reason;
 
           data = detailResult.value;
+          if (postsResult.status === 'fulfilled' && Array.isArray(postsResult.value?.posts)) {
+            data = { ...data, posts: postsResult.value };
+          }
 
           if (
             transferResult.status === 'fulfilled'
@@ -169,13 +173,14 @@ export default function TeamDetailPage({ sample, teams, session, onSelectTeamPos
           throw new Error('예상과 다른 클럽 상세 응답 형식입니다.');
         }
 
+        if (controller.signal.aborted) return;
         setState({
           loading: false,
           error: '',
           data: { ...data, transfers }
         });
       } catch (error) {
-        if (error.name !== 'AbortError') {
+        if (!controller.signal.aborted && error.name !== 'AbortError') {
           setState({ loading: false, error: error.message, data: null });
         }
       }

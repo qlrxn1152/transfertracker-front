@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { registerFcmToken, syncPosts } from '../api/client';
 import { requestFcmToken } from '../firebase/messaging';
 import { trackAnalyticsEvent } from '../firebase/analytics';
