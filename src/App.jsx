@@ -15,7 +15,7 @@ import NotificationsPage from './pages/NotificationsPage';
 import FixturesPage from './pages/FixturesPage';
 import LeaguesPage from './pages/LeaguesPage';
 import KakaoAuthCallbackPage from './pages/KakaoAuthCallbackPage';
-import { getTeams, getTeamsByLeague } from './api/client';
+import { getTeams } from './api/client';
 import { CORE_SERVER_LEAGUE_CODES, TEAM_COLLECTION_LEAGUES } from './constants';
 import { demo } from './demo';
 import { leagueName } from './utils';
@@ -132,46 +132,11 @@ function AppRoutes() {
       setConnection({ message: '불러오는 중', state: '' });
 
       try {
-        const codes = TEAM_COLLECTION_LEAGUES.map(([code]) => code);
-        const results = await Promise.allSettled([
-          getTeams(controller.signal),
-          ...codes.map(code => getTeamsByLeague(code, controller.signal))
-        ]);
-
-        const clubs = results[0];
-        if (clubs.status !== 'fulfilled' || !Array.isArray(clubs.value.teams)) {
-          throw new Error(clubs.status === 'rejected'
-            ? clubs.reason.message
-            : '예상과 다른 클럽 응답 형식입니다.');
-        }
-
-        const leagueById = new Map();
-        const failed = [];
-
-        codes.forEach((code, index) => {
-          const result = results[index + 1];
-          if (result.status !== 'fulfilled' || !Array.isArray(result.value.teams)) {
-            // 확장 대회 API는 백엔드 배포 순서에 따라 나중에 열릴 수 있다.
-            // 기존 핵심 리그만 연결 상태 오류로 노출한다.
-            if (CORE_SERVER_LEAGUE_CODES.has(code)) failed.push(leagueName(code));
-            return;
-          }
-          result.value.teams.forEach(team => leagueById.set(String(team.teamId), code));
-        });
-
-        const normalized = clubs.value.teams.map(team => ({
-          ...team,
-          // 확장 수집 API가 리그 코드를 직접 내려 주는 경우를 우선 사용하고,
-          // 기존 API 응답은 리그별 조회 결과로 보완한다.
-          leagueCode: team.leagueCode ?? team.collectionLeagueCode ?? team.collectionLeague ?? leagueById.get(String(team.teamId))
-        }));
-
-        setTeams(normalized);
-        setTeamError(failed.length ? `${failed.join(', ')} 팀 목록을 불러오지 못했습니다.` : '');
-        setConnection({
-          message: failed.length ? '일부 연결 실패' : 'API 연결됨',
-          state: failed.length ? 'offline' : 'online'
-        });
+        const data = await getTeams(controller.signal);
+        if (controller.signal.aborted) return;
+        setTeams(data.teams);
+        setTeamError('');
+        setConnection({ message: 'API 연결됨', state: 'online' });
       } catch (error) {
         if (error.name !== 'AbortError') {
           setTeams([]);
