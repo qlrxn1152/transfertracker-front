@@ -7,7 +7,7 @@ import ContentActions from '../components/ContentActions';
 import PostCard from '../components/PostCard';
 import { rememberRecent } from '../utils/clientStore';
 import { demo } from '../demo';
-import { POST_SOURCES, SUPPORTED_POST_LEAGUES } from '../constants';
+import { POST_SOURCES } from '../constants';
 import {
   displayDate,
   leagueName,
@@ -414,7 +414,7 @@ export default function TeamDetailPage({ sample, teams, session, onSelectTeamPos
                 <p>{teamDisplayName(team)}에 연결된 최신 기자 소식입니다.</p>
               </div>
 
-              {SUPPORTED_POST_LEAGUES.has(league) && (
+              {(
                 <button
                   className="team-detail-more"
                   type="button"
