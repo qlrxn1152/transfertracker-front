@@ -5,7 +5,7 @@ export function normalizePost(post, fallbackSource = '') {
   const player = post.players?.[0];
   return {
     ...post,
-    source: post.journalist ?? post.source ?? post.sourcer ?? fallbackSource,
+    source: post.journalist || post.source || post.sourcer || post.sourcerName || fallbackSource,
     content: post.content ?? post.postContent ?? '',
     photoUrl: post.photoUrl ?? post.postPhotoUrl ?? null,
     postCreatedAt: post.externalPostCreatedAt ?? post.postCreatedAt ?? post.contentCreatedAt ?? post.createdAt ?? post.publishedAt ?? null,
@@ -42,7 +42,7 @@ export function buildPostPath(filters = {}, page = 0) {
   return '/api/posts?' + params;
 }
 
-export async function collectTeams(getJson, filters = {}, signal) {
+export async function collectTeams(getJson, filters = {}, signal, onPage) {
   const teams = new Map();
   for (let page = 0; ; page++) {
     const params = new URLSearchParams({ ...filters, page: String(page) });
@@ -53,6 +53,7 @@ export async function collectTeams(getJson, filters = {}, signal) {
       if (!teams.has(team.teamId)) added++;
       teams.set(team.teamId, team);
     }
+    onPage?.([...teams.values()]);
     if (!response.hasNext) return { teams: [...teams.values()], hasNext: false, hasPrevious: false };
     if (!added) throw new Error('Team pagination did not advance');
   }
