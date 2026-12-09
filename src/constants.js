@@ -69,12 +69,8 @@ export const STANDING_LEAGUE_CODES = new Set(
     .flatMap(group => group.leagues.map(([code]) => code))
 );
 
-// 경기·선수·이적 API가 직접 지원하는 대회다. 수집 리그 기반 팀 목록은
-// TEAM_COLLECTION_LEAGUES와 별도 API에서 조회한다.
-export const SERVER_LEAGUE_CODES = new Set([
-  'EPL', 'LA_LIGA', 'BUNDESLIGA', 'SERIE_A', 'LIGUE_1', 'K_LEAGUE',
-  'CHAMPIONS_LEAGUE', 'EUROPA_LEAGUE', 'CONFERENCE_LEAGUE', 'FA_CUP', 'EFL_CUP'
-]);
+// Backend LeagueCode includes every domestic league listed here.
+export const SERVER_LEAGUE_CODES = new Set(LEAGUES.map(([code]) => code));
 export const CORE_SERVER_LEAGUE_CODES = new Set([
   'EPL', 'LA_LIGA', 'BUNDESLIGA', 'SERIE_A', 'LIGUE_1', 'K_LEAGUE'
 ]);

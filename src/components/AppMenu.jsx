@@ -72,7 +72,6 @@ export default function AppMenu({ session, onLogout, open, onOpenChange }) {
               <div className="app-menu-shortcuts">
                 <Link to="/account#favorite-teams" onClick={close}><b>♥</b><span>관심 팀</span></Link>
                 <Link to="/account#favorite-players" onClick={close}><b>★</b><span>관심 선수</span></Link>
-                <Link to="/account#followed-journalists" onClick={close}><b>◎</b><span>팔로우 기자</span></Link>
               </div>
             </section>
           )}

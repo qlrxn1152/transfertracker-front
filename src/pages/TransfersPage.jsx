@@ -145,8 +145,7 @@ export default function TransfersPage({ sample, teams, refreshKey, onPlayerOpen 
           };
         } else if (state.leagueCode === 'CORE') {
           const sources = await Promise.all([...CORE_SERVER_LEAGUE_CODES].map(leagueCode => getTransfers({ ...state, leagueCode }, controller.signal)));
-          const slots = 4;
-          const transfers = Array.from({ length: slots }, (_, index) => sources.map(source => source?.transfers?.[index]).filter(Boolean)).flat();
+          const transfers = [...new Map(sources.flatMap(source => source.transfers ?? []).map(item => [item.transferId, item])).values()];
           data = { transfers, hasNext: sources.some(source => source?.hasNext), hasPrevious: state.page > 0 };
         } else {
           data = await getTransfers({
@@ -161,6 +160,7 @@ export default function TransfersPage({ sample, teams, refreshKey, onPlayerOpen 
           throw new Error('예상과 다른 이적 목록 응답 형식입니다.');
         }
 
+        if (controller.signal.aborted) return;
         setTransfers(data.transfers);
         setState(current => ({
           ...current,
@@ -170,7 +170,7 @@ export default function TransfersPage({ sample, teams, refreshKey, onPlayerOpen 
           error: ''
         }));
       } catch (error) {
-        if (error.name !== 'AbortError') {
+        if (!controller.signal.aborted && error.name !== 'AbortError') {
           setTransfers([]);
           setState(current => ({ ...current, loading: false, error: error.message }));
         }

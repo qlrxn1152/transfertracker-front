@@ -111,8 +111,7 @@ export default function PlayersPage({ sample, teams, refreshKey, onPlayerOpen })
           };
         } else if (state.leagueCode === CORE_PLAYER_FILTER) {
           const sources = await Promise.all([...CORE_SERVER_LEAGUE_CODES].map(leagueCode => getPlayers({ ...state, leagueCode }, controller.signal)));
-          const slots = 8;
-          const players = Array.from({ length: slots }, (_, index) => sources.map(source => source?.players?.[index]).filter(Boolean)).flat();
+          const players = [...new Map(sources.flatMap(source => source.players ?? []).map(item => [item.playerId, item])).values()];
           data = { players, hasNext: sources.some(source => source?.hasNext), hasPrevious: state.page > 0 };
         } else {
           data = await getPlayers({
@@ -123,6 +122,7 @@ export default function PlayersPage({ sample, teams, refreshKey, onPlayerOpen })
 
         if (!Array.isArray(data.players)) throw new Error('예상과 다른 선수 목록 응답 형식입니다.');
 
+        if (controller.signal.aborted) return;
         setPlayers(data.players);
         setState(current => ({
           ...current,
@@ -132,7 +132,7 @@ export default function PlayersPage({ sample, teams, refreshKey, onPlayerOpen })
           error: ''
         }));
       } catch (error) {
-        if (error.name !== 'AbortError') {
+        if (!controller.signal.aborted && error.name !== 'AbortError') {
           setPlayers([]);
           setState(current => ({ ...current, loading: false, error: error.message }));
         }
@@ -174,6 +174,7 @@ export default function PlayersPage({ sample, teams, refreshKey, onPlayerOpen })
         <input
           value={search}
           onChange={event => setSearch(event.target.value)}
+          maxLength={30}
           placeholder="선수 이름 검색"
           aria-label="선수 검색"
         />
