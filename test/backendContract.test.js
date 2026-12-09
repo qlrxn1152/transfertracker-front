@@ -38,3 +38,13 @@ test('team slices are collected until hasNext is false', async () => {
 test('repeated team slices fail instead of looping', async () => {
   await assert.rejects(collectTeams(async () => ({teams: [{teamId: 1}], hasNext: true})), /did not advance/);
 });
+
+test('legacy journalist field and blank source are handled', () => {
+  assert.equal(normalizePost({source: '', sourcerName: 'DAVID_ORNSTEIN'}).source, 'DAVID_ORNSTEIN');
+});
+test('team pages publish partial results before all pages complete', async () => {
+  const seen = [];
+  let page = 0;
+  await collectTeams(async () => ({teams: [{teamId: ++page}], hasNext: page < 2}), {}, undefined, teams => seen.push(teams.map(t => t.teamId)));
+  assert.deepEqual(seen, [[1], [1, 2]]);
+});
