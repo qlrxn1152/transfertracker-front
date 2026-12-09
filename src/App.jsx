@@ -189,7 +189,7 @@ function AppRoutes() {
 
   function selectTeamPosts(teamId) {
     setPostTeamId(teamId);
-    navigate('/posts');
+    navigate(`/posts?teamId=${encodeURIComponent(teamId)}`);
   }
 
   return (
