@@ -81,8 +81,10 @@ export function getPlayers({ page, keyWord, leagueCode, teamId }, signal) {
   return getJson(`/api/players?${params}`, signal).then(normalizePlayersResponse);
 }
 
-export const getTeams = signal => collectTeams(getJson, {}, signal);
+export const getTeams = (signal, onPage) => collectTeams(getJson, {}, signal, onPage);
 export const getTeamsByLeague = (leagueCode, signal) => collectTeams(getJson, { leagueCode }, signal);
+export const getLegacyTeamsByLeague = (leagueCode, signal) =>
+  getJson(`/api/teams/collection/league?leagueCode=${encodeURIComponent(leagueCode)}`, signal);
 
 // Fixture API는 경기 결과를 프론트에서 추정하지 않고, 서버가 저장한 최신
 // 상태·점수만 그대로 사용한다. date는 백엔드 조회 정책과 동일하게 KST 날짜다.
