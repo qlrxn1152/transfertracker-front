@@ -4,7 +4,7 @@ import EntityMedia from '../components/EntityMedia';
 import { fixtureTeamMeta } from '../utils/fixtureTeam.js';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { getFixtures, getLeagueStandings, getPlayer, getPlayerRankings, getPlayerSeasonStatistics } from '../api/client';
+import { getFixtures, getLeagueStandings, getPlayer, getPlayerRankings, getPlayerSeasonStatistics, getTeamsByLeague } from '../api/client';
 import { LEAGUE_GROUPS, STANDING_LEAGUE_CODES, TEAM_COLLECTION_LEAGUES } from '../constants';
 import { logoUrl, photoUrl, teamDisplayName, teamLeague, text } from '../utils';
 
@@ -199,26 +199,66 @@ export function LeagueCentre({ leagueCode, teams, onTeamOpen, onPlayerOpen }) {
   </section>;
 }
 
-export default function TeamsPage({ teams, error, sample, onPlayerOpen }) {
+// Cache complete league snapshots, never partial pages. Keep the cache separate from
+// the shared team catalogue used by global search and favorites.
+const directoryCache = new Map();
+const DIRECTORY_TTL = 5 * 60 * 1000;
+
+export default function TeamsPage({ teams, error, sample, onPlayerOpen, refreshKey }) {
   const navigate = useNavigate();
-  const [leagueFilter, setLeagueFilter] = useState('all');
+  const [leagueFilter, setLeagueFilter] = useState('EPL');
   const [search, setSearch] = useState('');
   const [expandedGroup, setExpandedGroup] = useState('CORE');
 
   const allLeagueOptions = TEAM_COLLECTION_LEAGUES;
-  const teamPool = useMemo(() => teams.filter(team => TEAM_COLLECTION_LEAGUES.some(([code]) => code === teamLeague(team))), [teams]);
-  const counts = useMemo(() => {
-    const result = new Map(allLeagueOptions.map(([code]) => [code, 0]));
+  const [directory, setDirectory] = useState({ teams: [], loading: true, error: '' });
+  const [retry, setRetry] = useState(0);
+  const [counts, setCounts] = useState(() => new Map());
+  const codes = leagueFilter === 'all'
+    ? TEAM_COLLECTION_LEAGUES.map(([code]) => code)
+    : [leagueFilter];
+  const codesKey = codes.join(',');
 
-    for (const team of teamPool) {
-      result.set(
-        teamLeague(team),
-        (result.get(teamLeague(team)) || 0) + 1
-      );
+  useEffect(() => {
+    if (sample) return;
+    const controller = new AbortController();
+    setDirectory({ teams: [], loading: true, error: '' });
+    const requested = codesKey.split(',');
+    async function load() {
+      // Limit concurrency on the explicit all-leagues view.
+      const results = [];
+      for (let i = 0; i < requested.length; i += 4) {
+        if (controller.signal.aborted) return;
+        const batch = requested.slice(i, i + 4);
+        results.push(...await Promise.allSettled(batch.map(async code => {
+          const key = refreshKey + ':' + code;
+          const cached = directoryCache.get(key);
+          if (cached && Date.now() - cached.at < DIRECTORY_TTL) return [code, cached.teams];
+          const result = await getTeamsByLeague(code, controller.signal);
+          const clubs = result.teams.map(team => ({ ...team, leagueCode: team.leagueCode || code }));
+          if (!controller.signal.aborted) directoryCache.set(key, { teams: clubs, at: Date.now() });
+          return [code, clubs];
+        })));
+      }
+      if (controller.signal.aborted) return;
+      const successful = results.filter(result => result.status === 'fulfilled').map(result => result.value);
+      const failed = results.filter(result => result.status === 'rejected');
+      setCounts(previous => new Map([...previous, ...successful.map(([code, clubs]) => [code, clubs.length])]));
+      setDirectory({
+        teams: [...new Map(successful.flatMap(([, clubs]) => clubs).map(team => [String(team.teamId), team])).values()],
+        loading: false,
+        error: failed.length ? '일부 리그를 불러오지 못했습니다. 다시 시도해 주세요.' : ''
+      });
     }
+    void load();
+    return () => controller.abort();
+  }, [sample, codesKey, refreshKey, retry]);
 
-    return result;
-  }, [teamPool]);
+  const teamPool = sample
+    ? teams.filter(team => TEAM_COLLECTION_LEAGUES.some(([code]) => code === teamLeague(team)))
+    : directory.teams;
+  const loading = !sample && directory.loading;
+  const directoryError = sample ? error : directory.error;
 
   const filtered = teamPool.filter(item =>
     (leagueFilter === 'all' || teamLeague(item) === leagueFilter)
@@ -239,7 +279,7 @@ export default function TeamsPage({ teams, error, sample, onPlayerOpen }) {
             클럽 목록
             {' '}
             <span className="count">
-            {teamPool.length.toLocaleString()}
+            {loading ? '—' : filtered.length.toLocaleString()}
             </span>
           </h2>
 
@@ -266,7 +306,7 @@ export default function TeamsPage({ teams, error, sample, onPlayerOpen }) {
           </span>
 
           <strong>
-            {teamPool.length}
+            {leagueFilter === 'all' && !loading ? teamPool.length : '—'}
           </strong>
         </button>
 
@@ -277,7 +317,7 @@ export default function TeamsPage({ teams, error, sample, onPlayerOpen }) {
         ))}
         <div className="team-group-options">
         {allLeagueOptions
-          .filter(([code]) => counts.get(code) && LEAGUE_GROUPS.some(group => group.code === expandedGroup && group.leagues.some(([id]) => id === code)))
+          .filter(([code]) => LEAGUE_GROUPS.some(group => group.code === expandedGroup && group.leagues.some(([id]) => id === code)))
           .map(([code, name, country]) => (
             <button
               key={code}
@@ -285,7 +325,6 @@ export default function TeamsPage({ teams, error, sample, onPlayerOpen }) {
                 leagueFilter === code ? 'selected' : ''
               }`}
               type="button"
-              disabled={!counts.get(code)}
               aria-pressed={leagueFilter === code}
               onClick={() => setLeagueFilter(code)}
             >
@@ -298,7 +337,7 @@ export default function TeamsPage({ teams, error, sample, onPlayerOpen }) {
               </span>
 
               <strong>
-                {counts.get(code) || 0}
+                {counts.get(code) ?? '—'}
               </strong>
             </button>
           ))}
@@ -318,7 +357,9 @@ export default function TeamsPage({ teams, error, sample, onPlayerOpen }) {
         />
       </label>
 
-      <div className="league-groups">
+      {loading && <div className="empty" role="status">클럽 목록을 불러오는 중입니다.</div>}
+      {directoryError && <div className="empty error" role="alert">{directoryError} <button type="button" onClick={() => setRetry(value => value + 1)}>다시 시도</button></div>}
+      <div className="league-groups" aria-busy={loading}>
         {order.map(([code, name, country]) => {
           const clubs = filtered
             .filter(item => teamLeague(item) === code)
@@ -390,13 +431,13 @@ export default function TeamsPage({ teams, error, sample, onPlayerOpen }) {
         })}
       </div>
 
-      {!filtered.length && (
+      {!loading && !directoryError && !filtered.length && (
         <div
           className={`empty ${
-            error ? 'error' : ''
+            directoryError ? 'error' : ''
           }`}
         >
-          {error || (
+          {directoryError || (
             search
               ? '검색 조건에 맞는 클럽이 없습니다.'
               : leagueFilter === 'all'
