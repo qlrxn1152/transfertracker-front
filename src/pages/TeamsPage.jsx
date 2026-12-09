@@ -213,7 +213,7 @@ export default function TeamsPage({ teams, error, sample, onPlayerOpen, refreshK
   const allLeagueOptions = TEAM_COLLECTION_LEAGUES;
   const [directory, setDirectory] = useState({ teams: [], loading: true, error: '' });
   const [retry, setRetry] = useState(0);
-  const [counts, setCounts] = useState(() => new Map());
+  const [loadedCounts, setCounts] = useState(() => new Map());
   const codes = leagueFilter === 'all'
     ? TEAM_COLLECTION_LEAGUES.map(([code]) => code)
     : [leagueFilter];
@@ -235,7 +235,7 @@ export default function TeamsPage({ teams, error, sample, onPlayerOpen, refreshK
           const cached = directoryCache.get(key);
           if (cached && Date.now() - cached.at < DIRECTORY_TTL) return [code, cached.teams];
           const result = await getTeamsByLeague(code, controller.signal);
-          const clubs = result.teams.map(team => ({ ...team, leagueCode: team.leagueCode || code }));
+          const clubs = result.teams.filter(team => !team.leagueCode || team.leagueCode === code).map(team => ({ ...team, leagueCode: team.leagueCode || code }));
           if (!controller.signal.aborted) directoryCache.set(key, { teams: clubs, at: Date.now() });
           return [code, clubs];
         })));
@@ -257,6 +257,7 @@ export default function TeamsPage({ teams, error, sample, onPlayerOpen, refreshK
   const teamPool = sample
     ? teams.filter(team => TEAM_COLLECTION_LEAGUES.some(([code]) => code === teamLeague(team)))
     : directory.teams;
+  const counts = sample ? new Map(TEAM_COLLECTION_LEAGUES.map(([code]) => [code, teams.filter(team => teamLeague(team) === code).length])) : loadedCounts;
   const loading = !sample && directory.loading;
   const directoryError = sample ? error : directory.error;
 
