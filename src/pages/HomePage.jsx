@@ -1,7 +1,7 @@
 import EntityMedia from '../components/EntityMedia';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { getFavoriteTeams, getPostSources, getPostsBySource, getTransfers } from '../api/client';
+import { getFavoriteTeams, getTransferPosts, getTransfers } from '../api/client';
 import { demo } from '../demo';
 import { POST_SOURCES } from '../constants';
 import { clearBookmarks, clearRecentItems, dismiss, hasDismissed, readBookmarks, readRecentItems, removeBookmark } from '../utils/clientStore';
@@ -13,6 +13,7 @@ import {
   formatPostDate,
   logoUrl,
   photoUrl,
+  postTransferFlag,
   teamDisplayName
 } from '../utils';
 import './HomePage.css';
@@ -60,7 +61,7 @@ export default function HomePage({ sample, teams, refreshKey, session, onPlayerO
     const controller = new AbortController();
 
     async function load() {
-      setState(current => ({ ...current, loading: true, error: '' }));
+      setState(current => ({ ...current, loading: true, error: '', postError: '' }));
 
       try {
         if (sample) {
@@ -70,47 +71,27 @@ export default function HomePage({ sample, teams, refreshKey, session, onPlayerO
           setState({
             loading: false,
             transfers: demo.transfers.slice(0, 6),
-            posts: posts.slice(0, 6),
+            posts: posts.filter(post => postTransferFlag(post) === true).slice(0, 6),
             sources: POST_SOURCES,
             error: ''
           });
           return;
         }
 
-        const [transferResult, sourceResult] = await Promise.allSettled([
+        const [transferResult, postResult] = await Promise.allSettled([
           getTransfers({ page: 0, keyWord: '', leagueCode: '', teamId: '' }, controller.signal),
-          getPostSources(controller.signal)
+          getTransferPosts(controller.signal)
         ]);
+        if (controller.signal.aborted) return;
 
-        const sources = sourceResult.status === 'fulfilled' && Array.isArray(sourceResult.value.sources)
-          ? normalizeSources(sourceResult.value.sources)
-          : POST_SOURCES;
-        const postResults = await Promise.allSettled(
-          sources.map(source => getPostsBySource(source.code, controller.signal))
-        );
-
-        const transfers = transferResult.status === 'fulfilled' && Array.isArray(transferResult.value.transfers)
-          ? transferResult.value.transfers
-          : [];
-
-        const posts = sources.flatMap((source, index) => {
-          const result = postResults[index];
-          if (result?.status !== 'fulfilled' || !Array.isArray(result.value.posts)) return [];
-          return result.value.posts.map(post => ({
-            ...post,
-            source: post.source || post.journalist || source.code,
-            postCreatedAt: post.postCreatedAt || post.contentCreatedAt || null
-          }));
-        }).sort((a, b) => (Date.parse(b.postCreatedAt) || 0) - (Date.parse(a.postCreatedAt) || 0));
-
+        const transfers = transferResult.status === 'fulfilled' && Array.isArray(transferResult.value?.transfers)
+          ? transferResult.value.transfers : [];
+        const posts = postResult.status === 'fulfilled' && Array.isArray(postResult.value?.posts)
+          ? postResult.value.posts : [];
         setState({
-          loading: false,
-          transfers,
-          posts,
-          sources,
-          error: transferResult.status === 'rejected' && sourceResult.status === 'rejected'
-            ? '홈 데이터를 불러오지 못했습니다.'
-            : ''
+          loading: false, transfers, posts, sources: POST_SOURCES,
+          postError: postResult.status === 'rejected' ? '이적 소식을 불러오지 못했습니다.' : '',
+          error: transferResult.status === 'rejected' ? '공식 이적 기록을 불러오지 못했습니다.' : ''
         });
       } catch (error) {
         if (error.name !== 'AbortError') {
@@ -193,7 +174,7 @@ export default function HomePage({ sample, teams, refreshKey, session, onPlayerO
             <p className="eyebrow">TODAY'S FOOTBALL DESK</p>
             <h1>최신 이적 소식</h1>
           </div>
-          <Link to="/posts">전체 소식 →</Link>
+          <Link to="/posts?type=transfer">전체 소식 →</Link>
         </header>
 
         <div className="home-newsroom-grid">
@@ -211,7 +192,7 @@ export default function HomePage({ sample, teams, refreshKey, session, onPlayerO
                   </Link>
                 );
               })}
-              {!state.loading && !state.posts.length && <p className="home-newsroom-stream-empty">표시할 새 소식이 없습니다.</p>}
+              {!state.loading && !state.posts.length && <p className="home-newsroom-stream-empty">{state.postError || '표시할 새 소식이 없습니다.'}</p>}
             </div>
           </section>
 
