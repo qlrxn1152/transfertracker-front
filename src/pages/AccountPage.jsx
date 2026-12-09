@@ -58,25 +58,28 @@ export default function AccountPage({ mode, teams, session, onSessionChange, pla
     if (mode !== 'account' || !session?.accessToken) return;
 
     const controller = new AbortController();
-    Promise.all([
+    Promise.allSettled([
       getFavoriteTeams(session.accessToken, controller.signal),
       getFollowedPlayers(session.accessToken, controller.signal)
     ])
-      .then(([teamData, playerData]) => {
-        setFavorites(Array.isArray(teamData.teamDetails) ? teamData.teamDetails : []);
-        setPosts(Array.isArray(teamData.postDetails) ? teamData.postDetails : []);
-        setFavoritePlayers(Array.isArray(playerData?.memberFollowPlayers) ? playerData.memberFollowPlayers : []);
-        setStatus('');
-      })
-      .catch(error => {
-        if (error.name === 'AbortError') return;
-        // The auth session manager handles definitive 401 refresh rejection.
-        // Permission and network errors must not discard an otherwise valid session.
-        setStatus(error.message || '관심팀을 불러오지 못했습니다.');
+      .then(([teamResult, playerResult]) => {
+        if (controller.signal.aborted) return;
+        if (teamResult.status === 'fulfilled') {
+          const data = teamResult.value;
+          setFavorites(Array.isArray(data?.teamDetails) ? data.teamDetails : []);
+          setPosts(Array.isArray(data?.postDetails) ? data.postDetails : []);
+        }
+        if (playerResult.status === 'fulfilled') {
+          setFavoritePlayers(Array.isArray(playerResult.value?.memberFollowPlayers) ? playerResult.value.memberFollowPlayers : []);
+        }
+        const failures = [];
+        if (teamResult.status === 'rejected') failures.push('관심 팀');
+        if (playerResult.status === 'rejected') failures.push('관심 선수');
+        setStatus(failures.length ? failures.join(', ') + ' 정보를 불러오지 못했습니다. 다시 시도해 주세요.' : '');
       });
 
     return () => controller.abort();
-  }, [mode, onSessionChange, session?.accessToken, playerFollowRefresh]);
+  }, [mode, session?.accessToken, playerFollowRefresh]);
 
 
   const availableTeams = useMemo(() => teams
