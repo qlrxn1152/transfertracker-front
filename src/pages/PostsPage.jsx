@@ -190,9 +190,9 @@ export default function PostsPage({ sample, teams, selectedTeamId, onSelectedTea
   }, [sample, teamMode, selectedTeamId, sourceFilter, typeFilter, page, teams, query]);
 
   const filtered = useMemo(() => pageData.posts
-    .filter(post => typeFilter === 'all' || (!sample && !teamMode && sourceFilter === 'all') || postTransferFlag(post) === true)
+    .filter(post => !sample || typeFilter === 'all' || postTransferFlag(post) === true)
     .filter(post => isWithinDays(post.postCreatedAt, timeFilter))
-    .filter(post => text(post.content).includes(text(query)))
+    .filter(post => !sample || text(post.content).includes(text(query)))
     .filter(post => !unreadOnly || !isPostRead(`post:${post.postId ?? post.externalPostId ?? `${post.source}-${post.postCreatedAt}`}`))
     .sort((a, b) =>
       (Date.parse(b.postCreatedAt) || 0) - (Date.parse(a.postCreatedAt) || 0)
@@ -246,7 +246,7 @@ export default function PostsPage({ sample, teams, selectedTeamId, onSelectedTea
           <h1>기자 소식</h1>
           <p>기자별 축구 소식을 최신순으로 빠르게 확인해 보세요.</p>
         </div>
-        <strong>{loading ? '—' : pageData.totalPostCount.toLocaleString()}<span>게시물</span></strong>
+        <strong>{loading ? '—' : pageData.posts.length.toLocaleString()}<span>현재 페이지</span></strong>
       </header>
 
       <div className="journal-filters">
@@ -340,7 +340,7 @@ export default function PostsPage({ sample, teams, selectedTeamId, onSelectedTea
             <small>CLUB JOURNAL</small>
             <strong>{teamDisplayName(selectedTeam)}</strong>
           </div>
-          <em>{pageData.totalPostCount}건</em>
+          <em>현재 페이지 {pageData.posts.length}건</em>
         </div>
       )}
 
