@@ -197,7 +197,7 @@ export default function TeamDetailPage({ sample, teams, session, onSelectTeamPos
     try {
       const previous = JSON.parse(localStorage.getItem(RECENT_TEAMS_KEY) || '[]');
       const next = [
-        { teamId: team.teamId, teamName: teamDisplayName(team) },
+        { teamId: team.teamId, teamName: teamDisplayName(team), logoUrl: team.logoUrl, leagueCode: team.leagueCode },
         ...(Array.isArray(previous) ? previous : []).filter(item => String(item.teamId) !== String(team.teamId))
       ].slice(0, 4);
       localStorage.setItem(RECENT_TEAMS_KEY, JSON.stringify(next));

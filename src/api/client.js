@@ -151,6 +151,8 @@ function normalizeFavoriteTeamsResponse(response) {
   };
 }
 
+export const getTeam = (teamId, signal) => getJson(`/api/teams/${encodeURIComponent(teamId)}`, signal);
+
 export const getTeamDetail = (teamId, signal) => getJson(`/api/teams/${encodeURIComponent(teamId)}/detail`, signal)
   .then(normalizeTeamDetail);
 

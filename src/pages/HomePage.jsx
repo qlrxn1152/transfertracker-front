@@ -1,7 +1,7 @@
 import EntityMedia from '../components/EntityMedia';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { getFavoriteTeams, getTransferPosts, getTransfers } from '../api/client';
+import { getFavoriteTeams, getTransferPosts, getTransfers, getTeam } from '../api/client';
 import { demo } from '../demo';
 import { POST_SOURCES } from '../constants';
 import { clearBookmarks, clearRecentItems, dismiss, hasDismissed, readBookmarks, readRecentItems, removeBookmark } from '../utils/clientStore';
@@ -153,7 +153,34 @@ export default function HomePage({ sample, teams, refreshKey, session, onPlayerO
       .slice(0, 5);
   }, [state.transfers]);
 
-  const shortcutTeams = [...new Map([...desk.favorites, ...desk.recent, ...teams].filter(t => t?.teamId != null).map(t => [String(t.teamId), teams.find(item => String(item.teamId) === String(t.teamId)) || t])).values()].slice(0, 8);
+  const [shortcutMetadata, setShortcutMetadata] = useState({});
+  const shortcutTeams = useMemo(() => {
+    const byId = new Map();
+    for (const club of [...desk.favorites, ...desk.recent, ...teams]) {
+      if (club?.teamId == null) continue;
+      const id = String(club.teamId);
+      const previous = byId.get(id) || {};
+      const resolved = shortcutMetadata[id] || {};
+      byId.set(id, {
+        ...previous, ...club, ...resolved,
+        logoUrl: [resolved.logoUrl, club.logoUrl, previous.logoUrl].map(logoUrl).find(Boolean) || null
+      });
+    }
+    return [...byId.values()].slice(0, 8);
+  }, [desk.favorites, desk.recent, teams, shortcutMetadata]);
+  const missingShortcutIds = sample ? '' : shortcutTeams.filter(team => !logoUrl(team.logoUrl) && !Object.hasOwn(shortcutMetadata, String(team.teamId))).map(team => String(team.teamId)).join(',');
+  useEffect(() => {
+    if (!missingShortcutIds) return;
+    const controller = new AbortController();
+    Promise.allSettled(missingShortcutIds.split(',').map(async id => {
+      const club = await getTeam(id, controller.signal);
+      return [id, club?.teamId != null ? club : {}];
+    })).then(results => {
+      if (controller.signal.aborted) return;
+      setShortcutMetadata(previous => ({ ...previous, ...Object.fromEntries(results.filter(result => result.status === 'fulfilled').map(result => result.value)) }));
+    });
+    return () => controller.abort();
+  }, [missingShortcutIds, refreshKey]);
   const findTeam = name => {
     const matches = teams.filter(team => team.teamName === name);
     return matches.length === 1 ? matches[0] : null;
